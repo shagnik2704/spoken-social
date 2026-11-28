@@ -56,9 +56,9 @@ SWAYAM_COURSES = [
     {
         "id": "deep-learning-frameworks",
         "title": "Introduction to Deep Learning Frameworks",
-        "description": "A 3-credit course covering modern deep learning frameworks including PyTorch, TensorFlow, and Python foundations for neural network development.",
+        "description": "A 3-credit, 12-week online course covering Python foundations, NumPy and plotting, neural networks in PyTorch and TensorFlow, four hands-on labs, and a three-way capstone project.",
         "forum_category": "Deep Learning",
-        "ui_layout": "under_development",
+        "ui_layout": "learner_pack",
         "batch_id": "dl-frameworks-swayam-2026-nov",
         "credits": 3,
     },

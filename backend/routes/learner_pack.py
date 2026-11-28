@@ -573,7 +573,7 @@ async def mark_assignment_complete(
 
 
 # Courses whose practice task is one action: pasting the output also marks the task done.
-PRACTICE_SUBMISSION_COURSES = {"being-creative-with-ai", "interactive-ai-tools"}
+PRACTICE_SUBMISSION_COURSES = {"being-creative-with-ai", "interactive-ai-tools", "deep-learning-frameworks"}
 
 
 @router.post("/tutorials/{tutorial_id}/reflection")

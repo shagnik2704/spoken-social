@@ -11,6 +11,7 @@ export const isTutorialStepId = (value?: string): value is TutorialStepId =>
 export const LINUX_COURSE_ID = 'linux'
 export const CREATIVE_AI_COURSE_ID = 'being-creative-with-ai'
 export const INTERACTIVE_AI_COURSE_ID = 'interactive-ai-tools'
+export const DEEP_LEARNING_COURSE_ID = 'deep-learning-frameworks'
 const SETUP_TUTORIAL_COUNT = 2
 
 export const QUIZ_PASS_SCORE = 3
@@ -20,8 +21,9 @@ export const SCREENSHOT_MAX_BYTES = 5 * 1024 * 1024
 export const isLinuxCourse = (courseId?: string | null): boolean => courseId === LINUX_COURSE_ID
 export const isCreativeAiCourse = (courseId?: string | null): boolean => courseId === CREATIVE_AI_COURSE_ID
 export const isInteractiveAiCourse = (courseId?: string | null): boolean => courseId === INTERACTIVE_AI_COURSE_ID
+export const isDeepLearningCourse = (courseId?: string | null): boolean => courseId === DEEP_LEARNING_COURSE_ID
 export const hasPracticeSubmission = (courseId?: string | null): boolean =>
-    isCreativeAiCourse(courseId) || isInteractiveAiCourse(courseId)
+    isCreativeAiCourse(courseId) || isInteractiveAiCourse(courseId) || isDeepLearningCourse(courseId)
 
 export const isSetupTutorial = (courseId: string | null | undefined, tutorialNumber: number): boolean =>
     isLinuxCourse(courseId) && tutorialNumber <= SETUP_TUTORIAL_COUNT
@@ -73,17 +75,37 @@ const INTERACTIVE_AI_WEEK_TOPICS: Record<number, string> = {
     12: 'Capstone Project & Final Exam Revision',
 }
 
+const DEEP_LEARNING_WEEK_TOPICS: Record<number, string> = {
+    1: 'Python Basics: IPython, Operators, Strings & Lists',
+    2: 'Sequences, Dictionaries, Sets & Lab 1',
+    3: 'Control Flow, Functions, Debugging & Lab 2',
+    4: 'Plotting with Matplotlib, Modules & Scripts',
+    5: 'NumPy Arrays, Matrices & Image Manipulation',
+    6: 'Files, Data Parsing, Statistics, Fitting & Lab 3',
+    7: 'PyTorch Tensors, Tables & Calculations',
+    8: 'Tensor Indexing, Reshaping & DataLoaders',
+    9: 'Optimizers, Training Loops, Evaluation & Loss Curves',
+    10: 'Debugging, Saving Models, GPUs & Lab 4',
+    11: 'TensorFlow Tensors, Datasets, Models & Capstone Start',
+    12: 'Training, MNIST Model, Capstone & Final Exam Revision',
+}
+
 export const getGuideWeek = (guide: CourseGuide | null | undefined, weekNumber: number): CourseGuideWeek | undefined =>
     guide?.weeks.find(week => week.week === weekNumber)
 
+// These guides give each week its module name, so neighbouring weeks repeat; the per-week titles win.
+const WEEK_TOPICS_OVER_GUIDE: Record<string, Record<number, string>> = {
+    [INTERACTIVE_AI_COURSE_ID]: INTERACTIVE_AI_WEEK_TOPICS,
+    [DEEP_LEARNING_COURSE_ID]: DEEP_LEARNING_WEEK_TOPICS,
+}
+
 export const getWeekTopic = (weekNumber: number, courseId?: string | null, guide?: CourseGuide | null): string => {
+    const courseTopic = courseId ? WEEK_TOPICS_OVER_GUIDE[courseId]?.[weekNumber] : undefined
+    if (courseTopic) return courseTopic
     const guideTopic = getGuideWeek(guide, weekNumber)?.topic
     if (guideTopic) return guideTopic
     if (isLinuxCourse(courseId)) {
         return LINUX_WEEK_TOPICS[weekNumber] || `Week ${weekNumber}`
-    }
-    if (isInteractiveAiCourse(courseId)) {
-        return INTERACTIVE_AI_WEEK_TOPICS[weekNumber] || `Week ${weekNumber}`
     }
     return PERSONALITY_DEV_WEEK_TOPICS[weekNumber] || `Week ${weekNumber}`
 }
@@ -94,7 +116,7 @@ export const moduleLabel = (modules: number[]): string => {
     return `Modules ${modules[0]}–${modules[modules.length - 1]}`
 }
 
-const SUBMISSION_NOTE = /^Submit (?:Lab \d+|the capstone project)$/i
+const SUBMISSION_NOTE = /^(?:Submit\s+)?(?:Lab \d+|the capstone project)$/i
 
 /** Schedule notes for a week that the week's own rows don't already show (lab and capstone submissions do). */
 export const getWeekNotes = (guide: CourseGuide | null | undefined, weekNumber: number): string[] =>

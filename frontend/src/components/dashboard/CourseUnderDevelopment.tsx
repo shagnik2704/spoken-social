@@ -10,13 +10,7 @@ export interface CoursePreviewMeta {
     forumCategory?: string
 }
 
-export const KNOWN_SWAYAM_COURSES: Record<string, CoursePreviewMeta> = {
-    'deep-learning-frameworks': {
-        id: 'deep-learning-frameworks',
-        title: 'Introduction to Deep Learning Frameworks',
-        forumCategory: 'Deep Learning',
-    },
-}
+export const KNOWN_SWAYAM_COURSES: Record<string, CoursePreviewMeta> = {}
 
 interface CourseUnderDevelopmentProps {
     courseId?: string

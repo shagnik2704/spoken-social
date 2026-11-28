@@ -144,7 +144,7 @@ export const QuizStep: React.FC<TutorialStepProps> = ({ detail, workspace, nav }
                                     <div className="mt-4 p-4 rounded-xl bg-muted/60 border border-border/80 text-xs sm:text-sm space-y-1.5 sm:ml-10">
                                         <span className="font-bold text-primary flex items-center gap-1.5 text-xs uppercase tracking-wider">
                                             <Lightbulb className="h-3.5 w-3.5" />
-                                            {nav.isLinux ? 'Technical Explanation & Solution' : (nav.isCreativeAi || nav.isInteractiveAi) ? 'Explanation' : 'Psychological Rationale & Explanation'}
+                                            {nav.isLinux ? 'Technical Explanation & Solution' : (nav.isCreativeAi || nav.isInteractiveAi || nav.isDeepLearning) ? 'Explanation' : 'Psychological Rationale & Explanation'}
                                         </span>
                                         <p className="text-foreground/80 leading-relaxed font-sans">
                                             <WithInlineCode text={q.explanation} />

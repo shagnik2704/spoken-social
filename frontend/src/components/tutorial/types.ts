@@ -6,6 +6,7 @@ export interface TutorialNav {
     isLinux: boolean
     isCreativeAi: boolean
     isInteractiveAi: boolean
+    isDeepLearning: boolean
     isSetup: boolean
     hasAssignment: boolean
     nextTutorial: LearnerPackOverviewTutorial | null
