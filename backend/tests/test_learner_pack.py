@@ -268,7 +268,7 @@ async def test_interactive_ai_practice_submission():
     transport = ASGITransport(app=app)
 
     img_buf = io.BytesIO()
-    Image.new("RGB", (32, 32), color="teal").save(img_buf, format="PNG")
+    Image.frombytes("RGB", (32, 32), os.urandom(32 * 32 * 3)).save(img_buf, format="PNG")
     png_bytes = img_buf.getvalue()
 
     async with AsyncClient(transport=transport, base_url="http://test") as client:
@@ -361,7 +361,7 @@ async def test_deep_learning_frameworks_flow():
     transport = ASGITransport(app=app)
 
     img_buf = io.BytesIO()
-    Image.new("RGB", (32, 32), color="navy").save(img_buf, format="PNG")
+    Image.frombytes("RGB", (32, 32), os.urandom(32 * 32 * 3)).save(img_buf, format="PNG")
     png_bytes = img_buf.getvalue()
 
     async with AsyncClient(transport=transport, base_url="http://test") as client:
