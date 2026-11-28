@@ -1,5 +1,5 @@
 # ============================================================
-# Seed Complete SWAYAM Plus Personality Development Course
+# Seed Complete SWAYAM Plus "Developing Empathy and Growth Mindset" Course
 # ============================================================
 # Fully idempotent seed script for staging, beta, or production.
 # Loads bundled data from backend/data/swayam_seed_data.json.
@@ -65,7 +65,7 @@ def seed_swayam_full():
             print(f"  ✓ Updated Programme: {prog.name}")
         session.flush()
 
-        # 2. Course: personality_dev
+        # 2. Course: empathy-growth-mindset
         course_data = data["course"]
         course = session.query(Course).filter_by(id=course_data["id"]).first()
         if not course:
@@ -95,7 +95,7 @@ def seed_swayam_full():
             session.flush()
             print(f"  ✓ Linked Course '{course.id}' to Programme '{prog.id}'")
 
-        # 4. Default Batch: swayam_personality_batch_1
+        # 4. Default Batch
         batch_data = data["batch"]
         batch = session.query(Batch).filter_by(id=batch_data["id"]).first()
         start_d = date.fromisoformat(batch_data["start_date"])
@@ -227,7 +227,7 @@ def seed_swayam_full():
         else:
             print(f"  ✓ Demo Student exists: {demo_email}")
 
-        # Ensure enrolled in personality_dev under batch
+        # Ensure enrolled in the course under its batch
         uc = session.query(UserCourse).filter_by(
             user_id=user.id, course_id=course.id
         ).first()

@@ -323,9 +323,9 @@ export const LoginPage: React.FC = (): React.JSX.Element => {
                                 <button
                                     type="button"
                                     onClick={() => {
-                                        setEmail('swayam_tester@test.com')
+                                        setEmail('swayam.student@spoken-tutorial.org')
                                         setPassword('password123')
-                                        toast.info('Filled SWAYAM Test credentials')
+                                        toast.info('Filled SWAYAM demo student credentials')
                                     }}
                                     className="w-full text-xs text-muted-foreground hover:text-foreground py-2 px-3 rounded-xl border border-dashed border-border/80 hover:border-primary/50 bg-muted/20 hover:bg-muted/40 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                                 >
