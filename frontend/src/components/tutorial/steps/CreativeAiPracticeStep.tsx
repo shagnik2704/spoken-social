@@ -20,6 +20,7 @@ export const CreativeAiPracticeStep: React.FC<TutorialStepProps> = ({ detail, wo
     const markedDoneWithoutWork = !hasSubmission && (isDone(detail.userTutorial.activityDone) || isDone(detail.userTutorial.minitaskOpted))
     const practiceXp = nav.xpFor('activityDone') + nav.xpFor('assignmentDone')
     const hasAssignment = nav.hasAssignment
+    const supportsScreenshot = nav.isInteractiveAi || nav.isDeepLearning
     const screenshotRecommended = /\bscreenshot\b/i.test(whatToSubmit)
     const screenshotSrc = workspace.screenshotFile
         ? workspace.screenshotPreview
@@ -101,7 +102,7 @@ export const CreativeAiPracticeStep: React.FC<TutorialStepProps> = ({ detail, wo
                             <AlertCircle className="size-4 shrink-0 mt-0.5 text-warning" />
                             <p className="text-xs text-muted-foreground leading-relaxed">
                                 <strong className="text-foreground">Keep your work safe:</strong>{' '}
-                                {nav.isInteractiveAi
+                                {supportsScreenshot
                                     ? "Never paste real passwords, phone numbers, Aadhaar numbers, or private personal data into your submission."
                                     : 'Never paste your Gemini API key, passwords, or private personal details into your submission.'}
                             </p>
@@ -159,11 +160,11 @@ export const CreativeAiPracticeStep: React.FC<TutorialStepProps> = ({ detail, wo
                                 rows={9}
                                 value={workspace.reflectionText}
                                 onChange={(e) => workspace.setReflectionText(e.target.value)}
-                                placeholder={nav.isInteractiveAi ? 'Paste your code, commands, or output here...' : 'Paste your prompts, code, or output here...'}
+                                placeholder={supportsScreenshot ? 'Paste your code, commands, or output here...' : 'Paste your prompts, code, or output here...'}
                                 className="text-sm font-sans leading-relaxed resize-y min-h-[200px] p-3.5"
                             />
 
-                            {nav.isInteractiveAi && (
+                            {supportsScreenshot && (
                                 <div className="pt-2 space-y-2">
                                     <div className="flex items-center justify-between">
                                         <span className="text-xs font-semibold text-muted-foreground flex items-center gap-2">
@@ -243,7 +244,7 @@ export const CreativeAiPracticeStep: React.FC<TutorialStepProps> = ({ detail, wo
                             </span>
                             <div className="flex items-center gap-2 w-full sm:w-auto">
                                 <Button
-                                    onClick={nav.isInteractiveAi ? workspace.submitPractice : workspace.submitReflection}
+                                    onClick={supportsScreenshot ? workspace.submitPractice : workspace.submitReflection}
                                     disabled={workspace.isSubmittingReflection || !workspace.reflectionText.trim()}
                                     className="min-h-11 sm:min-h-9 font-semibold text-xs flex-1 sm:flex-none cursor-pointer"
                                 >

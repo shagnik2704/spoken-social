@@ -16,24 +16,30 @@ from models.learner_pack import TutorialContent, QuizQuestion, UserReflection, U
 from services.jwt import create_access_token
 
 
+def _get_or_create_tester(sync_db) -> User:
+    user = sync_db.query(User).filter_by(email="swayam_tester@test.com").first()
+    if not user:
+        user = User(
+            id=uuid.uuid4(),
+            username="swayam_tester",
+            display_name="Swayam Tester",
+            email="swayam_tester@test.com",
+            role="student",
+            xp_total=0,
+            level=1,
+        )
+        sync_db.add(user)
+        sync_db.commit()
+    return user
+
+
+
 @pytest.mark.asyncio(loop_scope="session")
 async def test_learner_pack_full_flow():
     sync_db = SyncSessionLocal()
     try:
         # 1. Find or create a test student user
-        user = sync_db.query(User).filter_by(email="swayam_tester@test.com").first()
-        if not user:
-            user = User(
-                id=uuid.uuid4(),
-                username="swayam_tester",
-                display_name="Swayam Tester",
-                email="swayam_tester@test.com",
-                role="student",
-                xp_total=0,
-                level=1,
-            )
-            sync_db.add(user)
-            sync_db.commit()
+        user = _get_or_create_tester(sync_db)
 
         # Clean up any previous test state for idempotency
         sync_db.query(UserQuizAttempt).filter_by(user_id=user.id).delete()
@@ -239,8 +245,7 @@ async def test_interactive_ai_practice_submission():
 
     sync_db = SyncSessionLocal()
     try:
-        user = sync_db.query(User).filter_by(email="swayam_tester@test.com").first()
-        assert user is not None
+        user = _get_or_create_tester(sync_db)
         tut1 = sync_db.query(Tutorial).filter_by(course_id="interactive-ai-tools", tutorial_number=1).first()
         assert tut1 is not None, "Tutorial 1 for interactive-ai-tools must be seeded"
         tut1_id = str(tut1.id)
@@ -317,5 +322,86 @@ async def test_interactive_ai_practice_submission():
         )
         assert res4.status_code == 200, res4.text
         assert res4.json()["reflection"]["imageUrl"] is None
+
+
+@pytest.mark.asyncio(loop_scope="session")
+async def test_deep_learning_frameworks_flow():
+    """Verify Deep Learning Frameworks overview, 63 tutorials, guide, fixed readings, and practice upload."""
+    import io
+    from PIL import Image
+
+    sync_db = SyncSessionLocal()
+    try:
+        user = _get_or_create_tester(sync_db)
+        tut16 = sync_db.query(Tutorial).filter_by(course_id="deep-learning-frameworks", tutorial_number=16).first()
+        tut29 = sync_db.query(Tutorial).filter_by(course_id="deep-learning-frameworks", tutorial_number=29).first()
+        tut55 = sync_db.query(Tutorial).filter_by(course_id="deep-learning-frameworks", tutorial_number=55).first()
+        assert tut16 is not None and tut29 is not None and tut55 is not None, (
+            "Tutorials 16, 29, and 55 for deep-learning-frameworks must be seeded"
+        )
+        tut16_id = str(tut16.id)
+        tut29_id = str(tut29.id)
+        tut55_id = str(tut55.id)
+
+        sync_db.query(UserReflection).filter_by(user_id=user.id, tutorial_id=tut16.id).delete()
+        sync_db.query(UserTutorial).filter_by(user_id=user.id, tutorial_id=tut16.id).delete()
+        if not sync_db.query(UserCourse).filter_by(user_id=user.id, course_id="deep-learning-frameworks").first():
+            sync_db.add(UserCourse(
+                user_id=user.id,
+                course_id="deep-learning-frameworks",
+                batch_id="dl-frameworks-swayam-2026-nov",
+            ))
+        sync_db.commit()
+        user_id_str = str(user.id)
+    finally:
+        sync_db.close()
+
+    token = create_access_token(user_id=user_id_str, effective_role="student")
+    headers = {"Authorization": f"Bearer {token}"}
+    transport = ASGITransport(app=app)
+
+    img_buf = io.BytesIO()
+    Image.new("RGB", (32, 32), color="navy").save(img_buf, format="PNG")
+    png_bytes = img_buf.getvalue()
+
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        ov = await client.get("/api/learner-pack/course/deep-learning-frameworks/overview", headers=headers)
+        assert ov.status_code == 200, ov.text
+        ov_data = ov.json()
+        assert ov_data["uiLayout"] == "learner_pack"
+        assert ov_data["totalWeeks"] == 12
+        assert len(ov_data["tutorials"]) == 63
+        assert len(ov_data["assessments"]) == 5
+        assert len(ov_data["guide"]["modules"]) == 5
+        assert len(ov_data["guide"]["liveSessions"]) == 3
+        assert len(ov_data["guide"]["revision"]["items"]) == 20
+
+        # Verify patched Tutorial 16 and Tutorial 29 readings & Tutorial 55 side-by-side table
+        d16 = (await client.get(f"/api/learner-pack/tutorials/{tut16_id}", headers=headers)).json()
+        assert "marks_kw" in d16["content"]["readingMarkdown"]
+        assert len(d16["quiz"]["questions"]) == 5
+
+        d29 = (await client.get(f"/api/learner-pack/tutorials/{tut29_id}", headers=headers)).json()
+        assert "m2 @ m4" in d29["content"]["readingMarkdown"]
+        assert "asmatrix" not in d29["content"]["readingMarkdown"]
+
+        d55 = (await client.get(f"/api/learner-pack/tutorials/{tut55_id}", headers=headers)).json()
+        assert "PyTorch and TensorFlow side by side" in d55["content"]["readingMarkdown"]
+        assert d55["videoUrl"] and d55["videoUrl"].endswith(".webm")
+
+        # Practice submission with optional plot screenshot
+        sub_res = await client.post(
+            f"/api/learner-pack/tutorials/{tut16_id}/practice-submission",
+            data={"reflection_text": "def marks(first, second, third):\n    print(first, second, third)"},
+            files={"file": ("output.png", png_bytes, "image/png")},
+            headers=headers,
+        )
+        assert sub_res.status_code == 200, sub_res.text
+        sub_data = sub_res.json()
+        assert sub_data["xpGained"] == 10
+        assert sub_data["userTutorial"]["activityDone"] is True
+        assert sub_data["userTutorial"]["assignmentDone"] is True
+        assert sub_data["reflection"]["imageUrl"].startswith("/uploads/screenshots/")
+
 
 

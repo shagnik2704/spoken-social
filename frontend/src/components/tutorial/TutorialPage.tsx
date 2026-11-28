@@ -16,6 +16,7 @@ import {
     getTutorialXpFlags,
     getWeekTopic,
     isCreativeAiCourse,
+    isDeepLearningCourse,
     isDone,
     isInteractiveAiCourse,
     isLinuxCourse,
@@ -75,7 +76,7 @@ const PageSkeleton: React.FC = () => (
 const ActivityStep: React.FC<TutorialStepProps> = (props) => {
     if (props.nav.isSetup) return <SetupVerificationStep {...props} />
     if (props.nav.isLinux) return <TerminalLabStep {...props} />
-    if (props.nav.isCreativeAi || props.nav.isInteractiveAi) return <CreativeAiPracticeStep {...props} />
+    if (props.nav.isCreativeAi || props.nav.isInteractiveAi || props.nav.isDeepLearning) return <CreativeAiPracticeStep {...props} />
     return <ReflectionActivityStep {...props} />
 }
 
@@ -120,6 +121,7 @@ const TutorialWorkspaceView: React.FC<TutorialWorkspaceViewProps> = ({ overview,
     const isLinux = isLinuxCourse(courseId)
     const isCreativeAi = isCreativeAiCourse(courseId)
     const isInteractiveAi = isInteractiveAiCourse(courseId)
+    const isDeepLearning = isDeepLearningCourse(courseId)
     const isSetup = isSetupTutorial(courseId, tutorial.number)
     const progress = tutorial.userProgress
     const activityLabel = getActivityLabel(courseId, tutorial.number)
@@ -212,6 +214,7 @@ const TutorialWorkspaceView: React.FC<TutorialWorkspaceViewProps> = ({ overview,
         isLinux,
         isCreativeAi,
         isInteractiveAi,
+        isDeepLearning,
         isSetup,
         hasAssignment,
         nextTutorial,

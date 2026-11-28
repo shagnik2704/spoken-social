@@ -12,7 +12,7 @@ export const ReadingStep: React.FC<TutorialStepProps> = ({ detail, workspace, na
     const readingXp = !detail.videoUrl ? nav.xpFor('watched') : 0
     const markAsRead = readingXp > 0 ? `Mark as read to claim +${readingXp} XP` : 'Mark as read'
     const readingMinutes = detail.content?.readingTimeMinutes ?? 0
-    const hasPracticeTask = nav.isCreativeAi || nav.isInteractiveAi
+    const hasPracticeTask = nav.isCreativeAi || nav.isInteractiveAi || nav.isDeepLearning
     const nextStep = nav.isLinux
         ? nav.isSetup
             ? { done: 'Core lesson completed. Move to the setup assignment.', todo: 'and complete the setup assignment', button: 'Proceed to Assignment' }

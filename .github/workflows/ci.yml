@@ -81,6 +81,22 @@ jobs:
           cd backend
           pytest -v --junitxml=test-results.xml
 
+      # test_learner_pack.py is excluded from the main run because it reads the real
+      # seeded database, so it runs here against the migrated spoken_social database
+      # after seeding the courses it covers. The Empathy flow stays out until
+      # seed_swayam_personality_dev.py seeds the renamed empathy-growth-mindset course.
+      - name: Seed courses and run learner-pack integration tests
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/spoken_social
+          TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/spoken_social_test
+          PYTHONPATH: .
+        run: |
+          cd backend
+          for seed in seed_programmes seed_swayam_courses seed_swayam_creative_ai seed_swayam_interactive_ai seed_swayam_deep_learning; do
+            python "scripts/${seed}.py"
+          done
+          pytest tests/test_learner_pack.py -v -k "not test_learner_pack_full_flow"
+
       - name: Upload test results
         uses: actions/upload-artifact@v4
         if: always()

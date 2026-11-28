@@ -1,5 +1,5 @@
 import { createElement } from 'react'
-import { BarChart3, Brain, Code, Compass, Database, FileText, FlaskConical, Settings, Sparkles, Terminal, type LucideIcon } from 'lucide-react'
+import { BarChart3, Brain, Code, Compass, Cpu, Database, FileText, FlaskConical, Settings, Sparkles, Terminal, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const COURSE_ICONS: Record<string, LucideIcon> = {
@@ -15,6 +15,7 @@ const COURSE_ICONS: Record<string, LucideIcon> = {
     'Personality and Human Development': Compass,
     'Being Creative with AI': Sparkles,
     'Interactive AI Tools': Brain,
+    'Introduction to Deep Learning Frameworks': Cpu,
 }
 
 interface CourseIconProps {
