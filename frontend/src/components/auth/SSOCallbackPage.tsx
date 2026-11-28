@@ -131,10 +131,10 @@ export const SSOCallbackPage: React.FC = () => {
                                 <Button
                                     variant="outline"
                                     onClick={async () => {
-                                        const ok = await login('swayam_tester@test.com', 'password123')
+                                        const ok = await login('swayam.student@spoken-tutorial.org', 'password123')
                                         if (ok) {
                                             await fetchUser()
-                                            toast.success('Signed in as SWAYAM Test Student')
+                                            toast.success('Signed in as SWAYAM demo student')
                                             navigate('/', { replace: true })
                                         }
                                     }}

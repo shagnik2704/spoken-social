@@ -121,8 +121,9 @@ SPOKEN_TUTORIAL_VIDEOS = {
 
 # Spoken Tutorial keeps code files behind its login, so copies are served from frontend/public.
 # Tutorial -> tutorial whose zip it uses (T39 fits a line to T32's pendulum.txt).
+# T34's student_record.txt is synthetic; see generate_student_record.py.
 CODE_FILES_BASE = "/downloads/courses/deep-learning-frameworks"
-CODE_FILE_SOURCES = {17: 17, 18: 18, 25: 25, 26: 26, 31: 31, 32: 32, 33: 33, 39: 32}
+CODE_FILE_SOURCES = {17: 17, 18: 18, 25: 25, 26: 26, 31: 31, 32: 32, 33: 33, 34: 34, 39: 32}
 
 
 def code_files_url(tut_num: int) -> str | None:
