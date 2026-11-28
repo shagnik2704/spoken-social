@@ -511,8 +511,12 @@ const GUIDE_VIDEOS: GuideVideo[] = [
     },
 ]
 
+// Courses practised in software alongside the video; Empathy has no software to practise.
+const hasGuideVideos = (courseId?: string | null): boolean =>
+    isLinuxCourse(courseId) || isCreativeAiCourse(courseId) || isInteractiveAiCourse(courseId) || isDeepLearningCourse(courseId)
+
 export const getGuideVideos = (courseId?: string | null): GuideVideo[] =>
-    isLinuxCourse(courseId) ? GUIDE_VIDEOS : []
+    hasGuideVideos(courseId) ? GUIDE_VIDEOS : []
 
 export interface LabTaskItem {
     text: string
