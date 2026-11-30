@@ -103,46 +103,44 @@ export const CourseWalkthrough: React.FC<CourseWalkthroughProps> = ({ courseId, 
                 <section
                     aria-label="Course tour"
                     className={cn(
-                        'basis-full w-full rounded-2xl border border-primary/25 bg-card shadow-sm p-4 sm:p-6 transition-all duration-300 ease-in-out hover:border-primary/45',
+                        'basis-full w-full max-w-3xl mx-auto rounded-2xl border border-primary/25 bg-card shadow-sm p-3 sm:p-4 transition-all duration-300 ease-in-out hover:border-primary/45',
                         className
                     )}
                 >
-                    <div className="mx-auto max-w-2xl space-y-4 text-center">
-                        <div className="space-y-1">
-                            <p className="text-[11px] font-semibold uppercase tracking-wider text-teal">New here? Start with this</p>
-                            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">Take the course tour</h2>
-                            <p className="text-sm text-muted-foreground">{walkthrough.summary}</p>
-                        </div>
+                    <div className="grid grid-cols-[7.5rem_1fr] sm:grid-cols-[15rem_1fr] items-center gap-x-3.5 sm:gap-x-5 gap-y-3">
                         <button
                             type="button"
                             onClick={openPlayer}
                             aria-label={`Play the ${walkthrough.durationLabel} course tour`}
-                            className="group relative block w-full aspect-video rounded-xl overflow-hidden bg-terminal border border-border shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                            className="group relative block w-full sm:row-span-2 aspect-video rounded-xl overflow-hidden bg-terminal border border-border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                         >
                             <img src={walkthrough.posterUrl} alt="" className="absolute inset-0 size-full object-cover" />
                             <span className="absolute inset-0 flex items-center justify-center bg-terminal/35 group-hover:bg-terminal/15 transition-colors duration-200 ease-in-out">
-                                <span className="size-16 sm:size-20 rounded-full bg-white/95 text-terminal flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-200 ease-in-out">
-                                    <Play className="size-7 sm:size-8 fill-current translate-x-0.5" />
+                                <span className="size-9 sm:size-12 rounded-full bg-white/95 text-terminal flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-200 ease-in-out">
+                                    <Play className="size-4 sm:size-5 fill-current translate-x-0.5" />
                                 </span>
                             </span>
-                            <span className="absolute right-2 bottom-2 px-1.5 py-0.5 rounded-md bg-terminal/80 text-terminal-fg font-mono text-xs">
+                            <span className="absolute right-1.5 bottom-1.5 px-1.5 py-0.5 rounded-md bg-terminal/80 text-terminal-fg font-mono text-[11px]">
                                 {walkthrough.durationLabel}
                             </span>
                         </button>
-                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2">
+                        <div className="min-w-0 space-y-0.5 sm:space-y-1 sm:self-end">
+                            <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-teal">New here? Start with this</p>
+                            <h2 className="text-base sm:text-xl font-bold tracking-tight text-foreground">Take the course tour</h2>
+                            <p className="text-xs sm:text-sm text-muted-foreground">{walkthrough.summary}</p>
+                        </div>
+                        <div className="col-span-2 sm:col-span-1 sm:col-start-2 sm:self-start flex items-center gap-2">
                             <Button
-                                size="lg"
                                 onClick={openPlayer}
-                                className="min-h-11 px-5 text-sm font-semibold cursor-pointer transition duration-200 ease-in-out"
+                                className="flex-1 sm:flex-none min-h-11 sm:min-h-10 px-4 text-sm font-semibold cursor-pointer transition duration-200 ease-in-out"
                             >
                                 <Play className="size-4 fill-current" />
                                 Watch the tour
                             </Button>
                             <Button
                                 variant="ghost"
-                                size="lg"
                                 onClick={markSeen}
-                                className="min-h-11 px-4 text-sm text-muted-foreground hover:text-foreground cursor-pointer transition duration-200 ease-in-out"
+                                className="min-h-11 sm:min-h-10 px-3 text-sm text-muted-foreground hover:text-foreground cursor-pointer transition duration-200 ease-in-out"
                             >
                                 I've got it
                             </Button>
