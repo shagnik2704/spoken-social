@@ -382,7 +382,7 @@ export default function Dashboard() {
                     </Link>
                 </div>
             )}
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 lg:gap-6">
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
                 <GreetingHeader />
                 {!isUnderDevelopment && (
                     <CourseWalkthrough courseId={activeCourseId} courseTitle={activeCourse?.title} />
