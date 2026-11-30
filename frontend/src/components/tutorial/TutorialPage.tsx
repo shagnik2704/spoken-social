@@ -136,9 +136,10 @@ const TutorialWorkspaceView: React.FC<TutorialWorkspaceViewProps> = ({ overview,
         forumCategory,
         courseTitle: overview.title,
         tutorialTitle: tutorial.title,
+        videoUrl: detail?.videoUrl ?? tutorial.videoUrl,
         videoPositionSeconds: workspace.videoPositionSeconds,
     })
-    const browseForumUrl = getForumCategoryUrl(forumCategory, overview.title)
+    const browseForumUrl = getForumCategoryUrl(forumCategory, overview.title, detail?.videoUrl ?? tutorial.videoUrl)
 
     const steps: TutorialStep[] = [
         { id: 'video', label: 'Watch video', shortLabel: 'Watch', done: isVideoDone },

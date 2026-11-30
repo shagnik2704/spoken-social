@@ -11,6 +11,7 @@ export const isTutorialStepId = (value?: string): value is TutorialStepId =>
 export const LINUX_COURSE_ID = 'linux'
 export const CREATIVE_AI_COURSE_ID = 'being-creative-with-ai'
 export const INTERACTIVE_AI_COURSE_ID = 'interactive-ai-tools'
+export const EMPATHY_COURSE_ID = 'empathy-growth-mindset'
 export const DEEP_LEARNING_COURSE_ID = 'deep-learning-frameworks'
 const SETUP_TUTORIAL_COUNT = 2
 
@@ -21,6 +22,7 @@ export const SCREENSHOT_MAX_BYTES = 5 * 1024 * 1024
 export const isLinuxCourse = (courseId?: string | null): boolean => courseId === LINUX_COURSE_ID
 export const isCreativeAiCourse = (courseId?: string | null): boolean => courseId === CREATIVE_AI_COURSE_ID
 export const isInteractiveAiCourse = (courseId?: string | null): boolean => courseId === INTERACTIVE_AI_COURSE_ID
+export const isEmpathyCourse = (courseId?: string | null): boolean => courseId === EMPATHY_COURSE_ID
 export const isDeepLearningCourse = (courseId?: string | null): boolean => courseId === DEEP_LEARNING_COURSE_ID
 export const hasPracticeSubmission = (courseId?: string | null): boolean =>
     isCreativeAiCourse(courseId) || isInteractiveAiCourse(courseId) || isDeepLearningCourse(courseId)
@@ -138,13 +140,63 @@ export interface ForumAskUrlOptions {
     forumCategory?: string | null
     courseTitle?: string | null
     tutorialTitle?: string | null
+    videoUrl?: string | null
     videoPositionSeconds?: number
 }
 
 export const FORUM_SECOND_BUCKET = 10
 
+const FORUM_CATEGORY_BY_SERIES: Record<string, string> = {
+    '89': 'Python 3.4.3',
+    '194': 'Linux Ubuntu',
+    '197': 'Developing Empathy and Growth Mindset',
+    '198': 'Being Creative with AI',
+    '204': 'TensorFlow',
+    '205': 'Jupyter Notebook',
+    '206': 'PyTorch',
+    '207': 'Visual Studio Code',
+}
+
+const forumCategoryForVideo = (videoUrl?: string | null): string | null => {
+    const series = videoUrl?.match(/spoken-tutorial\.org\/media\/videos\/(\d+)\//)?.[1]
+    return series ? FORUM_CATEGORY_BY_SERIES[series] ?? null : null
+}
+
 const FORUM_TUTORIAL_NAMES: Record<string, string> = {
     'Date and Time Commands in Linux': 'Date and Time Commands',
+    'Jealousy and Admiration': 'Jealousy and admiration',
+    'Generative AI': 'Introduction to Generative AI',
+    'Lists and Dictionaries in Python': 'Lists and Dictionaries in Python using Colab',
+    'Creating and Using a Gemini API Key': 'Creating and using a Gemini API Key',
+    'RAG and its Uses': 'Rag and its Uses',
+    'Understanding the RAG Pipeline': 'Understanding the RAG pipeline',
+    'Setting up the RAG Environment': 'Setting up the RAG environment in Linux',
+    'Building a Basic RAG System': 'Building a Basic RAG system',
+    'Getting Started with IPython': 'Getting started with IPython',
+    'Basic Datatypes and Operators': 'Basic datatypes and operators',
+    'Input and Output': 'Input-output',
+    'Getting Started with Strings': 'Getting started with strings',
+    'Getting Started with Lists': 'Getting started with Lists',
+    'Sequence Datatypes': 'Sequence datatypes',
+    'Manipulating Strings': 'Manipulating strings',
+    'Manipulating Lists': 'Manipulating lists',
+    'Getting Started with Tuples': 'Getting started with tuples',
+    'Getting Started with for': 'Getting started with for',
+    'Using the plot Command Interactively': 'Using plot command interactively',
+    'Embellishing a Plot': 'Embellishing a plot',
+    'Saving Plots': 'Saving plots',
+    'Multiple Plots': 'Multiple plots',
+    'Additional Features of IPython': 'Additional features of IPython',
+    'Getting Started with Arrays': 'Getting started with arrays',
+    'Accessing Parts of Arrays': 'Accessing parts of arrays',
+    'Image Manipulation using Arrays': 'Image manipulation using Arrays',
+    'Getting Started with Files': 'Getting started with files',
+    'Loading Data from Files': 'Loading Data From Files',
+    'Parsing Data': 'Parsing data',
+    'Other Types of Plots': 'Other Types Of Plots',
+    'Least Square Fit': 'Least square fit',
+    'Building the First Complete Training Loop': 'Building the Complete Training Loop',
+    'Visualizing Learning Behaviour': 'Visualizing Learning Behaviour In PyTorch',
 }
 
 const forumTimeRanges = (positionSeconds: number): { minuteRange: string; secondRange: string } => {
@@ -154,24 +206,30 @@ const forumTimeRanges = (positionSeconds: number): { minuteRange: string; second
     return { minuteRange: `${minute}-${minute + 1}`, secondRange: `${second}-${second + FORUM_SECOND_BUCKET}` }
 }
 
+const courseForumCategory = (
+    courseId?: string | null,
+    forumCategory?: string | null,
+    courseTitle?: string | null,
+): string | null => {
+    if (isLinuxCourse(courseId) || forumCategory?.toLowerCase() === 'linux' || courseTitle?.toLowerCase().includes('linux')) {
+        return 'Linux Ubuntu'
+    }
+    if (forumCategory) return forumCategory.replace(/-/g, ' ')
+    return courseTitle ?? null
+}
+
 export const getForumAskUrl = (options: ForumAskUrlOptions): string => {
     const {
         courseId,
         forumCategory,
         courseTitle,
         tutorialTitle,
+        videoUrl,
         videoPositionSeconds = 0,
     } = options
     const { minuteRange, secondRange } = forumTimeRanges(videoPositionSeconds)
 
-    let category = forumCategory
-    if (isLinuxCourse(courseId) || forumCategory?.toLowerCase() === 'linux' || courseTitle?.toLowerCase().includes('linux')) {
-        category = 'Linux Ubuntu'
-    } else if (category) {
-        category = category.replace(/-/g, ' ')
-    } else if (courseTitle) {
-        category = courseTitle
-    }
+    const category = forumCategoryForVideo(videoUrl) ?? courseForumCategory(courseId, forumCategory, courseTitle)
 
     const parts: string[] = []
     if (category) {
@@ -188,8 +246,8 @@ export const getForumAskUrl = (options: ForumAskUrlOptions): string => {
         : 'https://forums.spoken-tutorial.org/new-question/'
 }
 
-export const getForumCategoryUrl = (forumCategory?: string | null, courseTitle?: string | null): string => {
-    let category = forumCategory
+export const getForumCategoryUrl = (forumCategory?: string | null, courseTitle?: string | null, videoUrl?: string | null): string => {
+    let category = forumCategoryForVideo(videoUrl) ?? forumCategory
     if (!category && courseTitle?.toLowerCase().includes('linux')) {
         category = 'Linux'
     }
@@ -506,12 +564,14 @@ const GUIDE_VIDEOS: GuideVideo[] = [
     },
 ]
 
-// Courses practised in software alongside the video; Empathy has no software to practise.
-const hasGuideVideos = (courseId?: string | null): boolean =>
+const isPractisedInSoftware = (courseId?: string | null): boolean =>
     isLinuxCourse(courseId) || isCreativeAiCourse(courseId) || isInteractiveAiCourse(courseId) || isDeepLearningCourse(courseId)
 
+const hasForumGuide = (courseId?: string | null): boolean =>
+    isPractisedInSoftware(courseId) || isEmpathyCourse(courseId)
+
 export const getGuideVideos = (courseId?: string | null): GuideVideo[] =>
-    hasGuideVideos(courseId) ? GUIDE_VIDEOS : []
+    GUIDE_VIDEOS.filter((video) => (video.key === 'side-by-side' ? isPractisedInSoftware(courseId) : hasForumGuide(courseId)))
 
 export interface LabTaskItem {
     text: string
