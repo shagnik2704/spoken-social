@@ -63,6 +63,11 @@ class TerminalSubmitRequest(BaseModel):
     )
 
 
+# Day 0 holds a log's end-of-log reflection; days 1.. are the dated check-ins.
+REFLECTION_DAY = 0
+MAX_LOG_DAYS = 31
+
+
 class QuizSubmitRequest(BaseModel):
     answers: Dict[str, str] = Field(..., description="Mapping of question_number (as string) to selected option (e.g. {'1': 'A', '2': 'C'})")
 
@@ -70,9 +75,14 @@ class QuizSubmitRequest(BaseModel):
 class HabitLogCheckinRequest(BaseModel):
     course_id: str
     log_type: str = Field(..., description="emotion | belief | empathy | breathing | portfolio")
-    day_number: int = Field(..., ge=1, le=14, description="Day number of the log (1-7 or up to 14)")
+    day_number: int = Field(..., ge=1, le=MAX_LOG_DAYS, description="Day number of the log")
     checkin_date: date
-    summary_reflection: Optional[str] = Field(None, description="End of log reflection text")
+
+
+class HabitLogReflectionRequest(BaseModel):
+    course_id: str
+    log_type: str = Field(..., description="emotion | belief | empathy | breathing | portfolio")
+    text: str = Field(..., max_length=20000)
 
 
 # ------------------------------------------------------------
@@ -271,17 +281,6 @@ async def get_course_overview(
             }
         })
 
-    # Habit log milestones for SWAYAM Plus Developing Empathy and Growth Mindset
-    habit_milestones = []
-    if course_id in ("empathy-growth-mindset", "personality_dev"):
-        habit_milestones = [
-            {"week": 3, "logType": "emotion", "title": "7-Day Emotion Log", "days": 7},
-            {"week": 6, "logType": "belief", "title": "7-Day Belief Log", "days": 7},
-            {"week": 7, "logType": "empathy", "title": "7-Day Empathy Log", "days": 7},
-            {"week": 10, "logType": "breathing", "title": "7-Day Mindful Breathing Log", "days": 7},
-            {"week": 12, "logType": "portfolio", "title": "Personal Growth Portfolio", "days": 1},
-        ]
-
     return {
         "courseId": course.id,
         "title": course.title,
@@ -291,7 +290,7 @@ async def get_course_overview(
         "totalWeeks": 12,
         "guide": course.guide,
         "tutorials": tutorial_list,
-        "habitMilestones": habit_milestones,
+        "habitMilestones": (course.guide or {}).get("logs", []),
         "materials": _course_wide_materials(tutorials),
         "assessments": await _assessment_summaries(db, course_id, user.id),
     }
@@ -1061,41 +1060,48 @@ async def submit_quiz(
     }
 
 
+DEFAULT_LOG_TYPES = ("emotion", "belief", "empathy", "breathing", "portfolio")
+
+
+async def _course_logs(db: AsyncSession, course_id: str) -> dict[str, dict]:
+    course = await db.get(Course, course_id)
+    if not course:
+        raise HTTPException(status_code=404, detail="Course not found")
+    return {log["logType"]: log for log in (course.guide or {}).get("logs", [])}
+
+
+def _checkin_dict(c: UserHabitLogCheckin) -> dict:
+    return {
+        "id": str(c.id),
+        "dayNumber": c.day_number,
+        "checkinDate": c.checkin_date.isoformat(),
+    }
+
+
 @router.get("/habit-logs/{course_id}")
 async def get_habit_logs(
     course_id: str,
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
-    """
-    Returns all habit log check-ins for this user in the specified course.
-    """
+    """Dated check-ins and end-of-log reflections for each log in the course."""
     res = await db.execute(
         select(UserHabitLogCheckin)
         .filter_by(user_id=user.id, course_id=course_id)
         .order_by(UserHabitLogCheckin.day_number)
     )
-    checkins = res.scalars().all()
+    logs: Dict[str, list] = {log_type: [] for log_type in DEFAULT_LOG_TYPES}
+    reflections: Dict[str, dict] = {}
+    for c in res.scalars().all():
+        if c.day_number == REFLECTION_DAY:
+            reflections[c.log_type] = {
+                "text": c.summary_reflection or "",
+                "submittedAt": c.summary_submitted_at.isoformat() if c.summary_submitted_at else None,
+            }
+        else:
+            logs.setdefault(c.log_type, []).append(_checkin_dict(c))
 
-    grouped: Dict[str, list] = {
-        "emotion": [],
-        "belief": [],
-        "empathy": [],
-        "breathing": [],
-        "portfolio": [],
-    }
-
-    for c in checkins:
-        if c.log_type in grouped:
-            grouped[c.log_type].append({
-                "id": str(c.id),
-                "dayNumber": c.day_number,
-                "checkinDate": c.checkin_date.isoformat(),
-                "summaryReflection": c.summary_reflection,
-                "summarySubmittedAt": c.summary_submitted_at.isoformat() if c.summary_submitted_at else None,
-            })
-
-    return {"courseId": course_id, "logs": grouped}
+    return {"courseId": course_id, "logs": logs, "reflections": reflections}
 
 
 @router.post("/habit-logs/checkin")
@@ -1104,56 +1110,78 @@ async def record_habit_checkin(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
-    """
-    Records a daily check-in or end-of-log reflection for a habit milestone.
-    """
-    valid_logs = {"emotion", "belief", "empathy", "breathing", "portfolio"}
-    if body.log_type not in valid_logs:
-        raise HTTPException(status_code=400, detail=f"Invalid log_type. Must be one of {valid_logs}")
+    """Records the day a learner wrote in a log. Each day of a log needs its own date."""
+    course_logs = await _course_logs(db, body.course_id)
+    if body.log_type not in (course_logs or DEFAULT_LOG_TYPES):
+        raise HTTPException(status_code=400, detail="This course has no such log.")
+    days = (course_logs.get(body.log_type) or {}).get("days")
+    if days and body.day_number > days:
+        raise HTTPException(status_code=400, detail=f"This log has {days} days.")
 
-    # Upsert checkin
     res = await db.execute(
-        select(UserHabitLogCheckin).filter_by(
-            user_id=user.id,
-            course_id=body.course_id,
-            log_type=body.log_type,
-            day_number=body.day_number,
+        select(UserHabitLogCheckin).filter(
+            UserHabitLogCheckin.user_id == user.id,
+            UserHabitLogCheckin.course_id == body.course_id,
+            UserHabitLogCheckin.log_type == body.log_type,
+            UserHabitLogCheckin.day_number != REFLECTION_DAY,
         )
     )
-    checkin = res.scalars().first()
-    now_dt = datetime.now(timezone.utc)
+    existing = res.scalars().all()
+    same_day = next((c for c in existing if c.day_number == body.day_number), None)
+    if same_day:
+        return {"success": True, "checkin": {**_checkin_dict(same_day), "logType": same_day.log_type}}
+    if any(c.checkin_date == body.checkin_date for c in existing):
+        raise HTTPException(status_code=409, detail="You have already ticked a day of this log today.")
 
-    if checkin:
-        checkin.checkin_date = body.checkin_date
-        if body.summary_reflection:
-            checkin.summary_reflection = body.summary_reflection
-            checkin.summary_submitted_at = now_dt
-    else:
-        checkin = UserHabitLogCheckin(
+    checkin = UserHabitLogCheckin(
+        id=uuid.uuid4(),
+        user_id=user.id,
+        course_id=body.course_id,
+        log_type=body.log_type,
+        day_number=body.day_number,
+        checkin_date=body.checkin_date,
+    )
+    db.add(checkin)
+    await db.commit()
+    return {"success": True, "checkin": {**_checkin_dict(checkin), "logType": checkin.log_type}}
+
+
+@router.post("/habit-logs/reflection")
+async def submit_habit_reflection(
+    body: HabitLogReflectionRequest,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Saves (or replaces) the end-of-log reflection for one log."""
+    log = (await _course_logs(db, body.course_id)).get(body.log_type)
+    if not log or not log.get("reflection"):
+        raise HTTPException(status_code=400, detail="This log has no reflection.")
+    text = body.text.strip()
+    min_words = log["reflection"].get("minWords", 0)
+    if len(text.split()) < min_words:
+        raise HTTPException(status_code=400, detail=f"Write at least {min_words} words.")
+
+    res = await db.execute(
+        select(UserHabitLogCheckin).filter_by(
+            user_id=user.id, course_id=body.course_id, log_type=body.log_type, day_number=REFLECTION_DAY
+        )
+    )
+    row = res.scalars().first()
+    now = datetime.now(timezone.utc)
+    if not row:
+        row = UserHabitLogCheckin(
             id=uuid.uuid4(),
             user_id=user.id,
             course_id=body.course_id,
             log_type=body.log_type,
-            day_number=body.day_number,
-            checkin_date=body.checkin_date,
-            summary_reflection=body.summary_reflection,
-            summary_submitted_at=now_dt if body.summary_reflection else None,
+            day_number=REFLECTION_DAY,
+            checkin_date=now.date(),
         )
-        db.add(checkin)
-
+        db.add(row)
+    row.summary_reflection = text
+    row.summary_submitted_at = now
     await db.commit()
-
-    return {
-        "success": True,
-        "checkin": {
-            "id": str(checkin.id),
-            "logType": checkin.log_type,
-            "dayNumber": checkin.day_number,
-            "checkinDate": checkin.checkin_date.isoformat(),
-            "summaryReflection": checkin.summary_reflection,
-            "summarySubmittedAt": checkin.summary_submitted_at.isoformat() if checkin.summary_submitted_at else None,
-        }
-    }
+    return {"success": True, "reflection": {"text": text, "submittedAt": now.isoformat()}}
 
 
 # ------------------------------------------------------------

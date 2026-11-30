@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BookMarked, ChevronDown, GraduationCap, Layers, Percent, ShieldCheck, Video } from 'lucide-react'
+import { BookMarked, ChevronDown, GraduationCap, HeartHandshake, Layers, ListChecks, NotebookPen, Percent, ShieldCheck, Video } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { cn } from '@/lib/utils'
@@ -48,7 +48,7 @@ export const CourseGuideCard: React.FC<CourseGuideCardProps> = ({ guide }) => {
                             </span>
                             <span className="min-w-0">
                                 <span className="block text-sm font-semibold text-foreground">How this course works</span>
-                                <span className="block text-xs text-muted-foreground">Modules, marks, live sessions and keeping your work safe</span>
+                                <span className="block text-xs text-muted-foreground">Modules, marks, live sessions and who sees your work</span>
                             </span>
                         </span>
                         <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform duration-200 ease-in-out', isOpen && 'rotate-180')} />
@@ -57,6 +57,50 @@ export const CourseGuideCard: React.FC<CourseGuideCardProps> = ({ guide }) => {
 
                 <CollapsibleContent className="border-t border-border/70 px-4 sm:px-6 py-5 space-y-7">
                     {guide.intro && <p className="text-sm leading-6 text-foreground/85">{guide.intro}</p>}
+                    {guide.support && guide.support.length > 0 && (
+                        <GuideSection icon={HeartHandshake} title="If something upsets you">
+                            <div className="space-y-2 p-3.5 rounded-lg border border-teal/25 bg-teal/[0.05]">
+                                {guide.support.map((paragraph, index) => (
+                                    <p
+                                        key={paragraph}
+                                        className={cn('text-xs leading-5', index === guide.support!.length - 1 ? 'font-semibold text-foreground' : 'text-foreground/85')}
+                                    >
+                                        {paragraph}
+                                    </p>
+                                ))}
+                            </div>
+                        </GuideSection>
+                    )}
+                    {guide.steps && guide.steps.length > 0 && (
+                        <GuideSection icon={ListChecks} title="For each tutorial">
+                            <ol className="list-decimal pl-5 space-y-1 text-xs leading-5 text-foreground/85 marker:text-teal marker:font-semibold">
+                                {guide.steps.map(step => <li key={step}>{step}</li>)}
+                            </ol>
+                        </GuideSection>
+                    )}
+                    {guide.logsIntro && guide.logsIntro.length > 0 && (
+                        <GuideSection icon={NotebookPen} title="Logs and portfolio">
+                            <div className="space-y-1.5">
+                                {guide.logsIntro.map(paragraph => (
+                                    <p key={paragraph} className="text-xs leading-5 text-foreground/85">{paragraph}</p>
+                                ))}
+                            </div>
+                            {guide.logs && guide.logs.length > 0 && (
+                                <ul className="grid gap-2 sm:grid-cols-2">
+                                    {guide.logs.map(log => (
+                                        <li key={log.logType} className="p-3 rounded-lg border border-border/70 bg-background/40">
+                                            <p className="text-sm font-semibold text-foreground">{log.title}</p>
+                                            <p className="text-[11px] text-muted-foreground">
+                                                {weekRange(log.startWeek === log.endWeek ? [log.startWeek] : [log.startWeek, log.endWeek])}
+                                                {log.days !== null && <> · <span className="font-mono">{log.days}</span> days</>}
+                                                {log.reflection && <> · <span className="font-mono">{log.reflection.minWords}–{log.reflection.maxWords}</span>-word reflection</>}
+                                            </p>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </GuideSection>
+                    )}
 
                     {guide.modules.length > 0 && (
                         <GuideSection icon={Layers} title="Modules">

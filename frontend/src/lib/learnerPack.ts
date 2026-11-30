@@ -1,5 +1,5 @@
 import { BookOpen, FileText, FolderArchive, Wrench, type LucideIcon } from 'lucide-react'
-import type { AssessmentSummary, CourseGuide, CourseGuideWeek, CourseMaterialUrls, LearnerPackOverviewTutorial, QuizOption, RadioValue, XpRewards } from '@/types'
+import type { AssessmentSummary, CourseGuide, CourseGuideWeek, CourseMaterialUrls, HabitMilestone, LearnerPackOverviewTutorial, QuizOption, RadioValue, XpRewards } from '@/types'
 
 export type TutorialStepId = 'video' | 'reading' | 'activity' | 'assignment' | 'quiz'
 
@@ -29,21 +29,6 @@ export const isSetupTutorial = (courseId: string | null | undefined, tutorialNum
     isLinuxCourse(courseId) && tutorialNumber <= SETUP_TUTORIAL_COUNT
 
 export const isDone = (value: RadioValue | boolean | undefined): boolean => value === true || value === 'yes'
-
-const PERSONALITY_DEV_WEEK_TOPICS: Record<number, string> = {
-    1: 'Introduction to Emotions & Understanding Fear',
-    2: 'Understanding Anger & Sadness',
-    3: 'Happiness, Guilt & 7-Day Emotion Log',
-    4: 'Jealousy, Admiration & Emotion Log Wrap-up',
-    5: 'Reality, Interpretations & Understanding Beliefs',
-    6: 'How to Change Beliefs & 7-Day Belief Log',
-    7: 'Judgment, Feedback & 7-Day Empathy Log',
-    8: 'Catch-up, Live Session 1 & Midterm Revision',
-    9: 'Neuroplasticity & The Magic of Failures',
-    10: 'The Word "Yet" & Mindful Breathing Log',
-    11: 'Practising Growth Mindset & Growth Plan',
-    12: 'Personal Growth Portfolio & Final Exam Prep',
-}
 
 const LINUX_WEEK_TOPICS: Record<number, string> = {
     1: 'VirtualBox & Ubuntu Linux Installation',
@@ -107,7 +92,7 @@ export const getWeekTopic = (weekNumber: number, courseId?: string | null, guide
     if (isLinuxCourse(courseId)) {
         return LINUX_WEEK_TOPICS[weekNumber] || `Week ${weekNumber}`
     }
-    return PERSONALITY_DEV_WEEK_TOPICS[weekNumber] || `Week ${weekNumber}`
+    return `Week ${weekNumber}`
 }
 
 export const moduleLabel = (modules: number[]): string => {
@@ -117,13 +102,23 @@ export const moduleLabel = (modules: number[]): string => {
 }
 
 const SUBMISSION_NOTE = /^(?:Submit\s+)?(?:Lab \d+|the capstone project)$/i
+const LOG_NOTE = /\b(?:log|journal|portfolio)\b/i
 
-/** Schedule notes for a week that the week's own rows don't already show (lab and capstone submissions do). */
+/** Schedule notes for a week that the week's own rows don't already show (submissions, logs and live sessions have rows). */
 export const getWeekNotes = (guide: CourseGuide | null | undefined, weekNumber: number): string[] =>
     (getGuideWeek(guide, weekNumber)?.alsoThisWeek ?? '')
         .split(/\.\s+/)
         .map(note => note.replace(/\.$/, '').trim())
         .filter(note => note && !SUBMISSION_NOTE.test(note) && !/^Live session \d+$/i.test(note))
+        .filter(note => !(guide?.logs?.length && LOG_NOTE.test(note)))
+
+export const getWeekLogs = (logs: HabitMilestone[], weekNumber: number): HabitMilestone[] =>
+    logs.filter(log => weekNumber >= log.startWeek && weekNumber <= log.endWeek)
+
+export const localDateIso = (date: Date = new Date()): string =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+
+export const countWords = (text: string): number => text.trim().split(/\s+/).filter(Boolean).length
 
 export const getWeekLiveSessions = (guide: CourseGuide | null | undefined, weekNumber: number): CourseGuide['liveSessions'] =>
     guide?.liveSessions.filter(session => session.week === weekNumber) ?? []

@@ -82,7 +82,12 @@ async def test_learner_pack_full_flow():
         assert data["courseId"] == "empathy-growth-mindset"
         assert data["uiLayout"] == "learner_pack"
         assert len(data["tutorials"]) == 17
-        assert len(data["habitMilestones"]) == 5
+        milestones = {m["logType"]: m for m in data["habitMilestones"]}
+        assert list(milestones) == ["emotion", "belief", "empathy", "breathing", "portfolio"]
+        assert (milestones["emotion"]["startWeek"], milestones["emotion"]["endWeek"], milestones["emotion"]["days"]) == (3, 4, 5)
+        assert milestones["portfolio"]["reflection"]["minWords"] == 400
+        assert not any(t["hasAssignment"] for t in data["tutorials"])
+        assert any("14416" in line for line in data["guide"]["support"])
         assert set(data["materials"]) == {"codeFilesUrl", "instructionSheetUrl", "installationSheetUrl"}
 
         # Step 2: Get Tutorial Content before attempt (answers should be hidden)
@@ -159,26 +164,38 @@ async def test_learner_pack_full_flow():
             assert "explanation" in q and q["explanation"] is not None
             assert "selectedOption" in q
 
-        # Step 7: Habit Log Checkin
+        # Step 7: Habit Log Checkin, one day per date
         today_str = date.today().isoformat()
         checkin_payload = {
             "course_id": "empathy-growth-mindset",
             "log_type": "emotion",
             "day_number": 1,
             "checkin_date": today_str,
-            "summary_reflection": "Felt anxious before the presentation but took three deep breaths."
         }
         res = await client.post("/api/learner-pack/habit-logs/checkin", json=checkin_payload, headers=headers)
         assert res.status_code == 200, res.text
         assert res.json()["checkin"]["dayNumber"] == 1
         assert res.json()["checkin"]["logType"] == "emotion"
 
-        # Step 8: Get Habit Logs
+        res = await client.post("/api/learner-pack/habit-logs/checkin", json={**checkin_payload, "day_number": 2}, headers=headers)
+        assert res.status_code == 409, res.text
+        res = await client.post("/api/learner-pack/habit-logs/checkin", json={**checkin_payload, "day_number": 6}, headers=headers)
+        assert res.status_code == 400, res.text
+
+        # Step 8: End-of-log reflection needs the pack's minimum word count
+        reflection_url = "/api/learner-pack/habit-logs/reflection"
+        short = {"course_id": "empathy-growth-mindset", "log_type": "emotion", "text": "Too short."}
+        res = await client.post(reflection_url, json=short, headers=headers)
+        assert res.status_code == 400, res.text
+        res = await client.post(reflection_url, json={**short, "text": "word " * 150}, headers=headers)
+        assert res.status_code == 200, res.text
+
+        # Step 9: Get Habit Logs
         res = await client.get("/api/learner-pack/habit-logs/empathy-growth-mindset", headers=headers)
         assert res.status_code == 200, res.text
         logs_data = res.json()
-        assert len(logs_data["logs"]["emotion"]) >= 1
-        assert logs_data["logs"]["emotion"][0]["dayNumber"] == 1
+        assert [c["dayNumber"] for c in logs_data["logs"]["emotion"]] == [1]
+        assert logs_data["reflections"]["emotion"]["text"].startswith("word")
 
 
 @pytest.mark.asyncio(loop_scope="session")

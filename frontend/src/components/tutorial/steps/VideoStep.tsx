@@ -98,11 +98,23 @@ export const VideoStep: React.FC<TutorialStepProps> = ({ detail, workspace, nav 
                 )}
                 {!isWatched && <p className="text-xs text-muted-foreground lg:hidden">Watch 80% to complete</p>}
                 <div className="flex items-center gap-3">
+                    {detail.videoPageUrl && (
+                        <a
+                            href={detail.videoPageUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground hover:text-primary transition-colors font-medium cursor-pointer"
+                        >
+                            <PlayCircle className="size-3.5 text-primary" />
+                            <span>Watch on Spoken Tutorial</span>
+                            <ExternalLink className="size-3 opacity-70" />
+                        </a>
+                    )}
                     <a
                         href={askForumUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="hidden sm:inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors font-medium cursor-pointer"
+                        className="hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground hover:text-primary transition-colors font-medium cursor-pointer"
                     >
                         <MessageSquarePlus className="size-3.5 text-primary" />
                         <span>Have doubts? Ask on forum</span>
