@@ -334,7 +334,142 @@
           "Explain each layer of the MNIST model, and why pixels are divided by 255 (Module 5)"
         ]
       },
-      "finalExam": "The final exam is held after Week 12. It has 60 multiple-choice questions, takes 2 hours, and is supervised. It counts for 80% of your marks, and you need at least 40% in it to pass."
+      "finalExam": "The final exam is held after Week 12. It has 60 multiple-choice questions, takes 2 hours, and is supervised. It counts for 80% of your marks, and you need at least 40% in it to pass.",
+      "needs": [
+        "For Modules 1–3 (Python): a computer with Ubuntu Linux and at least 4 GB RAM, with Python 3, IPython, NumPy and Matplotlib installed. One command installs them all (see \"Typing code in this pack\" below).",
+        "Or, instead, a seat in a college computer lab that has Ubuntu and these packages.",
+        "For Modules 4–5 (PyTorch and TensorFlow): a free Google account and a web browser such as Firefox or Chrome. You run your code in Google Colab, which works online, so you do not need to install anything or own a powerful computer.",
+        "A working internet connection.",
+        "No earlier programming knowledge. You only need to be comfortable using a computer and a keyboard, and to know how to open the Ubuntu terminal."
+      ],
+      "steps": [
+        "Watch the tutorial video on the Spoken Tutorial website. Type along on your own computer as you watch. Download the code files from the Code Files link on the same page. The website records the video as watched.",
+        "Go to Spoken Social and open the tutorial. You will find three things there: the reading, the practice task and the quiz.",
+        "Read the reading (1–3 pages). Then click Mark as done.",
+        "Do the practice task (\"Try it\") on your computer or in Colab.",
+        "Submit your work on Spoken Social, as the task asks: the code you ran and its output, pasted as text, or a screenshot of a graph.",
+        "Share a question, a tip or a fix on the forum, if you wish. This is always optional.",
+        "Take the quiz (5 questions) on Spoken Social. It is marked by computer."
+      ],
+      "stepsNote": "If you are stuck on an error, you may ask any conversational AI chatbot for help. Say what you were trying to do and paste the exact error message. But type the code yourself: the aim is that you can write it, not just run it.",
+      "labs": {
+        "text": [
+          "At the end of each of Modules 1–4 you do one lab: a longer task that uses what you learned in the whole module. There are four labs, due in Weeks 2, 3, 6 and 10.",
+          "In Weeks 11 and 12 you do a capstone project. You solve one real problem three ways: with plain Python, with a neural network in PyTorch, and with a neural network in TensorFlow. Then you compare the answers."
+        ],
+        "items": []
+      },
+      "examNote": "The final exam tests whether you can use Python, PyTorch and TensorFlow, not whether you remember the videos. Most of the code in it will be new. About 40% of the questions ask you to read a short piece of code and predict its output, and 30% ask you to choose the right code for a task. The best way to prepare is to practise every week.",
+      "typing": "In the readings, commands and code are shown in code blocks like this:\n\n```bash\nsudo apt install ipython3 python3-numpy python3-matplotlib python3-scipy\n```\n\nYou type code in four places in this course:\n\n| Where | How you open it | How you run a line |\n| --- | --- | --- |\n| The Ubuntu terminal | Press Ctrl + Alt + T | Type the command and press Enter |\n| IPython (Modules 1–3) | Type ipython3 in the terminal; you see the prompt In [1]: | Type the code and press Enter |\n| A Python script (Modules 1–3) | Write the code in a text editor such as gedit and save it as a .py file | Type python3 myfile.py in the terminal |\n| A Google Colab notebook (Modules 4–5) | Go to colab.research.google.com and sign in | Type the code in a cell and press Shift + Enter |\n\nPython is case-sensitive: print and Print are not the same. Spaces at the start of a line also matter in Python.\n\nA note on the Python videos. The videos in Modules 1–3 were recorded some years ago, on older versions of Ubuntu and Python. Everything they teach still works today. Many of them start IPython with %pylab, which loads the commands for arrays and plotting in one go, so you can type plot() or linspace() directly. Newer IPython shows a warning when you use %pylab, but it still works, so you can follow the videos exactly. In real projects today, people write import numpy as np and import matplotlib.pyplot as plt instead, and then np.linspace() and plt.plot(). The readings show both, so you learn the modern way too.",
+      "facts": [
+        {
+          "label": "Credits",
+          "value": "3 (90 learning hours, at 30 hours per credit)"
+        },
+        {
+          "label": "Duration",
+          "value": "12 weeks, about 7 to 8 hours per week"
+        },
+        {
+          "label": "Level",
+          "value": "Beginner (UG students in any branch, early-career learners)"
+        },
+        {
+          "label": "Prerequisites",
+          "value": "None for Python. Basic computer use. A Google account for Colab (used in the PyTorch and TensorFlow parts)"
+        },
+        {
+          "label": "Language",
+          "value": "English (Spoken Tutorial videos can later be added in Indian languages)"
+        },
+        {
+          "label": "Content provider",
+          "value": "EduPyramids Educational Services (Spoken Tutorial)"
+        },
+        {
+          "label": "Videos",
+          "value": "Spoken Tutorial platform: 63 tutorials, about 9 hours of video, plus 1 course overview video"
+        },
+        {
+          "label": "Tools needed",
+          "value": "Python 3, IPython, NumPy, Matplotlib; Google Colab with PyTorch and TensorFlow. All free"
+        }
+      ],
+      "about": "Deep learning tools such as PyTorch and TensorFlow are now basic skills for AI jobs. But most learners first need a strong base in Python and in handling arrays of numbers. This course gives them both, step by step.\n\nThe course has three parts:\n\n* Python for AI as prerequisite (Weeks 1 to 6). Core Python, data structures, functions, NumPy arrays and matrices, reading data from files, and plotting.\n\n* PyTorch (Weeks 7 to 10). Tensors, reshaping and indexing data, Datasets and DataLoaders, optimizers, a full training loop, evaluating and debugging models, saving models, and using a GPU.\n\n* TensorFlow (Weeks 11 to 12). Tensors, datasets, building and training a Keras model, saving models, working with images, and a handwritten digit recognition model on MNIST.\n\nEach Spoken Tutorial is short and hands-on. Learners watch and type along, so they learn by doing. Everything runs free on a laptop or in Google Colab, so no special hardware is needed.",
+      "outcomesIntro": "By the end of the course, learners will be able to:",
+      "outcomes": [
+        "Write, run and debug Python scripts using lists, tuples, dictionaries, sets, loops and functions.",
+        "Create and work with NumPy arrays and matrices, and load, parse and summarise data from files.",
+        "Draw and save clear plots of data using Matplotlib.",
+        "Create, reshape, index and do calculations on tensors in both PyTorch and TensorFlow.",
+        "Prepare data for training using PyTorch Datasets and DataLoaders and TensorFlow datasets (batching and shuffling).",
+        "Build, train and evaluate a simple neural network in PyTorch, and plot its loss curve.",
+        "Build, compile, train and evaluate a Keras model in TensorFlow, including an MNIST digit classifier.",
+        "Find and fix common errors such as tensor shape mismatches, save and reload trained models, and move training to a GPU."
+      ],
+      "outcomesNote": null,
+      "skillsMap": [],
+      "audience": {
+        "items": [
+          "UG students in engineering, science, commerce and arts who want to start in AI",
+          "Polytechnic and ITI learners moving into IT roles",
+          "Working people and teachers who want a practical start in deep learning"
+        ],
+        "note": "Suitable entry-level roles include AI/ML trainee, junior data analyst and Python developer (trainee).",
+        "roles": []
+      },
+      "hours": {
+        "total": "90",
+        "intro": "The course needs 90 learning hours. A Spoken Tutorial is short and succinct. One has to watch it a few times and also reproduce each of the commands using the software, in this case Python, PyTorch or TensorFlow. Following this procedure makes the student learn the underlying concepts well, as the student indulges in active learning. In other words, quite a bit of time is required to type along, practice and do assignments, which is how a coding skill is built.",
+        "rows": [
+          {
+            "activity": "Watching Spoken Tutorials",
+            "hours": "9",
+            "submit": null
+          },
+          {
+            "activity": "Hands-on practice (repeating the watching and practicing all commands and instructions)",
+            "hours": "30",
+            "submit": null
+          },
+          {
+            "activity": "Weekly coding assignments",
+            "hours": "19",
+            "submit": null
+          },
+          {
+            "activity": "Mini projects",
+            "hours": "9",
+            "submit": null
+          },
+          {
+            "activity": "Readings and notes on Spoken Social",
+            "hours": "8",
+            "submit": null
+          },
+          {
+            "activity": "Weekly quizzes",
+            "hours": "6",
+            "submit": null
+          },
+          {
+            "activity": "Forum discussion and peer help",
+            "hours": "4",
+            "submit": null
+          },
+          {
+            "activity": "Live doubt-clearing sessions",
+            "hours": "3",
+            "submit": null
+          },
+          {
+            "activity": "End-term exam",
+            "hours": "2",
+            "submit": null
+          }
+        ]
+      },
+      "certificate": "Learners who pass get a certificate showing 3 credits, which their university can transfer under the UGC credit framework for online courses."
     }
   },
   "programme": {

@@ -298,7 +298,56 @@
           "Evaluate retrieval results, identify unsupported queries and explain why the closest match may not be correct."
         ]
       },
-      "finalExam": "The final exam is supervised and is held after Week 12, as organised by SWAYAM Plus. It carries 80% of the course marks; the coursework (quizzes, practice tasks, labs and the capstone) carries 20%. To pass, you need at least 40% overall and at least 40% in the final exam. The date, format and venue are set by SWAYAM Plus and will be announced on the course page."
+      "finalExam": "The final exam is supervised and is held after Week 12, as organised by SWAYAM Plus. It carries 80% of the course marks; the coursework (quizzes, practice tasks, labs and the capstone) carries 20%. To pass, you need at least 40% overall and at least 40% in the final exam. The date, format and venue are set by SWAYAM Plus and will be announced on the course page.",
+      "needs": [],
+      "steps": [
+        "Watch the tutorial video on the Spoken Tutorial website. The website records it as watched. Download any code files from the tutorial page.",
+        "Go to Spoken Social and open the tutorial. You will find three things there: the reading, the practice task and the quiz.",
+        "Read the reading (2–3 pages). Then click Mark as done.",
+        "Do the practice task (\"Try it\") in the tool the tutorial uses: an AI chatbot, an image tool, Google Colab or the terminal on your computer.",
+        "Paste what the task asks for (your prompts, code or output) on Spoken Social, and mark the task as done.",
+        "Take the quiz (5 questions) on Spoken Social. It is marked by computer."
+      ],
+      "stepsNote": null,
+      "labs": {
+        "text": [
+          "At five points in the course you do a lab: a longer task that brings several tutorials together. You submit each lab on Spoken Social. In Weeks 11–12 you build a capstone project, a small \"campus help desk\" that uses prompting, fact-checking and RAG together."
+        ],
+        "items": [
+          {
+            "name": "Lab 1: AI around you",
+            "covers": "Module 1 (Tutorials 1–3)",
+            "week": "Week 1"
+          },
+          {
+            "name": "Lab 2: Prompt makeover",
+            "covers": "Modules 2–3 (Tutorials 4–8)",
+            "week": "Week 4"
+          },
+          {
+            "name": "Lab 3: Check before you trust",
+            "covers": "Module 4 (Tutorial 9)",
+            "week": "Week 5"
+          },
+          {
+            "name": "Lab 4: Python meets Gemini",
+            "covers": "Modules 5–6 (Tutorials 10–14)",
+            "week": "Week 8"
+          },
+          {
+            "name": "Lab 5: Your own RAG",
+            "covers": "Module 7 (Tutorials 15–18)",
+            "week": "Week 11"
+          },
+          {
+            "name": "Capstone project: campus help desk",
+            "covers": "All modules",
+            "week": "Week 12"
+          }
+        ]
+      },
+      "examNote": null,
+      "typing": null
     }
   },
   "programme": {
