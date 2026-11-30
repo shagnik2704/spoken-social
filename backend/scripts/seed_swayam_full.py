@@ -2,7 +2,8 @@
 # Seed Complete SWAYAM Plus "Developing Empathy and Growth Mindset" Course
 # ============================================================
 # Fully idempotent seed script for staging, beta, or production.
-# Loads bundled data from backend/data/swayam_seed_data.json.
+# Loads bundled data from backend/data/swayam_seed_data.json, which
+# scripts/parse_empathy_docx.py builds from the learner pack.
 #
 # Usage:
 #   python backend/scripts/seed_swayam_full.py
@@ -75,6 +76,7 @@ def seed_swayam_full():
                 description=course_data["description"],
                 forum_category=course_data.get("forum_category", "Personality Development"),
                 ui_layout=course_data.get("ui_layout", "learner_pack"),
+                guide=course_data.get("guide"),
             )
             session.add(course)
             print(f"  ✓ Created Course: {course.title} (layout: {course.ui_layout})")
@@ -83,6 +85,7 @@ def seed_swayam_full():
             course.description = course_data["description"]
             course.forum_category = course_data.get("forum_category", "Personality Development")
             course.ui_layout = course_data.get("ui_layout", "learner_pack")
+            course.guide = course_data.get("guide")
             print(f"  ✓ Updated Course: {course.title} (layout: {course.ui_layout})")
         session.flush()
 
@@ -134,13 +137,16 @@ def seed_swayam_full():
                     id=uuid.UUID(t_info["id"]),
                     course_id=course.id,
                     tutorial_number=num,
-                    title=t_info["title"],
-                    xp_reward=t_info.get("xp_reward", 25),
                 )
                 session.add(tut)
-            else:
-                tut.title = t_info["title"]
-                tut.xp_reward = t_info.get("xp_reward", 25)
+            tut.title = t_info["title"]
+            tut.xp_reward = t_info.get("xp_reward", 25)
+            tut.video_url = t_info.get("video_url")
+            tut.video_poster_url = t_info.get("video_poster_url")
+            tut.video_page_url = t_info.get("video_page_url")
+            # The pack's activity is the only task; the scraped Spoken Tutorial assignments repeated it.
+            tut.assignment_url = None
+            tut.assignment_instructions = None
             session.flush()
             tutorial_map[num] = tut
         print(f"  ✓ Verified/Updated all {len(tutorial_map)} Tutorials")
@@ -151,30 +157,21 @@ def seed_swayam_full():
             tut = tutorial_map[t_num]
             tc = session.query(TutorialContent).filter_by(tutorial_id=tut.id).first()
             if not tc:
-                tc = TutorialContent(
-                    id=uuid.UUID(c_info["id"]),
-                    tutorial_id=tut.id,
-                    week_number=c_info["week_number"],
-                    reading_title=c_info["reading_title"],
-                    reading_markdown=c_info["reading_markdown"],
-                    reading_time_minutes=c_info.get("reading_time_minutes", 15),
-                    try_it_instructions=c_info["try_it_instructions"],
-                    reflection_prompt=c_info["reflection_prompt"],
-                    reflection_min_sentences=c_info.get("reflection_min_sentences", 3),
-                    key_terms=c_info.get("key_terms", []),
-                    read_more=c_info.get("read_more", []),
-                )
+                tc = TutorialContent(id=uuid.UUID(c_info["id"]), tutorial_id=tut.id)
                 session.add(tc)
-            else:
-                tc.week_number = c_info["week_number"]
-                tc.reading_title = c_info["reading_title"]
-                tc.reading_markdown = c_info["reading_markdown"]
-                tc.reading_time_minutes = c_info.get("reading_time_minutes", 15)
-                tc.try_it_instructions = c_info["try_it_instructions"]
-                tc.reflection_prompt = c_info["reflection_prompt"]
-                tc.reflection_min_sentences = c_info.get("reflection_min_sentences", 3)
-                tc.key_terms = c_info.get("key_terms", [])
-                tc.read_more = c_info.get("read_more", [])
+            tc.week_number = c_info["week_number"]
+            tc.video_url = tut.video_url
+            tc.video_poster_url = tut.video_poster_url
+            tc.reading_title = c_info["reading_title"]
+            tc.reading_markdown = c_info["reading_markdown"]
+            tc.reading_time_minutes = c_info.get("reading_time_minutes", 15)
+            tc.try_it_instructions = c_info["try_it_instructions"]
+            tc.reflection_prompt = c_info["reflection_prompt"]
+            tc.reflection_min_sentences = c_info.get("reflection_min_sentences", 3)
+            tc.key_terms = c_info.get("key_terms", [])
+            tc.read_more = c_info.get("read_more", [])
+            tc.assignment_url = None
+            tc.assignment_instructions = None
         session.flush()
         print(f"  ✓ Verified/Updated all {len(data['tutorial_contents'])} Tutorial Contents")
 

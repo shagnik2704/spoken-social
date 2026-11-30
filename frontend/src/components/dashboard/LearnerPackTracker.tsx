@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check, CheckCircle2, ChevronDown, Heart, Info, LayoutList, Video } from 'lucide-react'
+import { ArrowRight, Check, CheckCircle2, ChevronDown, Info, LayoutList, Video } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -14,24 +14,34 @@ import {
     getGuideWeek,
     getNextStep,
     getWeekLiveSessions,
+    getWeekLogs,
     getWeekNotes,
     getWeekTopic,
     hasCourseContentPage,
     isTutorialCompleted,
+    localDateIso,
     moduleLabel,
     tutorialPath,
 } from '@/lib/learnerPack'
 import { cn } from '@/lib/utils'
 import { useLearnerPackStore } from '@/store/learnerPackStore'
 import { useUserStore } from '@/store/userStore'
-import type { HabitLogCheckinItem, HabitMilestone, LearnerPackOverviewTutorial } from '@/types'
+import type { HabitLogsResponse, HabitLogType, LearnerPackOverviewTutorial } from '@/types'
 import { CourseGuideCard } from './CourseGuideCard'
 import { CourseMaterialsCard } from './CourseMaterialsCard'
+import { HabitLogCard } from './HabitLogCard'
 import { ProgressRing } from './ProgressRing'
 import { TutorialRow } from './TutorialRow'
 import { AssessmentRow } from './AssessmentRow'
 
-type HabitLogs = Record<string, HabitLogCheckinItem[]>
+type HabitLogs = Pick<HabitLogsResponse, 'logs' | 'reflections'>
+
+const EMPTY_LOGS: HabitLogs = { logs: {}, reflections: {} }
+
+const errorDetail = (error: unknown): string | undefined => {
+    const detail = (error as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail
+    return typeof detail === 'string' ? detail : undefined
+}
 
 interface WeekNoteProps {
     icon: React.ElementType
@@ -62,14 +72,14 @@ export const LearnerPackTracker: React.FC = () => {
     const isLoadingOverview = useLearnerPackStore(state => state.isLoadingOverview)
     const fetchOverview = useLearnerPackStore(state => state.fetchOverview)
 
-    const [habitLogs, setHabitLogs] = useState<HabitLogs>({})
+    const [habitLogs, setHabitLogs] = useState<HabitLogs>(EMPTY_LOGS)
     const [openWeeks, setOpenWeeks] = useState<Record<number, boolean>>({})
     const [opensAllWeeks] = useState(() => window.matchMedia('(min-width: 640px)').matches)
     const [isCheckingIn, setIsCheckingIn] = useState(false)
 
     const loadHabitLogs = useCallback(async (courseId: string): Promise<HabitLogs> => {
-        const res = await api.get<{ logs?: HabitLogs }>(`/api/learner-pack/habit-logs/${courseId}`)
-        return res.data.logs || {}
+        const res = await api.get<HabitLogsResponse>(`/api/learner-pack/habit-logs/${courseId}`)
+        return { logs: res.data.logs ?? {}, reflections: res.data.reflections ?? {} }
     }, [])
 
     useEffect(() => {
@@ -88,7 +98,7 @@ export const LearnerPackTracker: React.FC = () => {
         }
     }, [activeCourseId, fetchOverview, loadHabitLogs])
 
-    const handleHabitCheckin = async (logType: string, dayNumber: number): Promise<void> => {
+    const handleHabitCheckin = async (logType: HabitLogType, dayNumber: number): Promise<void> => {
         if (!activeCourseId) return
         try {
             setIsCheckingIn(true)
@@ -96,12 +106,28 @@ export const LearnerPackTracker: React.FC = () => {
                 course_id: activeCourseId,
                 log_type: logType,
                 day_number: dayNumber,
-                checkin_date: new Date().toISOString().split('T')[0],
+                checkin_date: localDateIso(),
             })
-            toast.success(`Day ${dayNumber} check-in recorded!`)
+            toast.success(`Day ${dayNumber} ticked`)
             setHabitLogs(await loadHabitLogs(activeCourseId))
-        } catch {
-            toast.error('Failed to record habit check-in.')
+        } catch (error) {
+            toast.error(errorDetail(error) ?? 'Could not tick this day.')
+        } finally {
+            setIsCheckingIn(false)
+        }
+    }
+
+    const handleHabitReflection = async (logType: HabitLogType, text: string): Promise<boolean> => {
+        if (!activeCourseId) return false
+        try {
+            setIsCheckingIn(true)
+            await api.post('/api/learner-pack/habit-logs/reflection', { course_id: activeCourseId, log_type: logType, text })
+            toast.success('Reflection submitted')
+            setHabitLogs(await loadHabitLogs(activeCourseId))
+            return true
+        } catch (error) {
+            toast.error(errorDetail(error) ?? 'Could not submit your reflection.')
+            return false
         } finally {
             setIsCheckingIn(false)
         }
@@ -124,11 +150,6 @@ export const LearnerPackTracker: React.FC = () => {
     const totalTuts = overview.tutorials.length
     const completedTuts = overview.tutorials.filter(tutorial => isTutorialCompleted(courseId, tutorial)).length
     const progressPercent = totalTuts > 0 ? Math.round((completedTuts / totalTuts) * 100) : 0
-
-    const milestonesByWeek: Record<number, HabitMilestone> = {}
-    overview.habitMilestones.forEach((milestone) => {
-        milestonesByWeek[milestone.week] = milestone
-    })
 
     const nextIncompleteTutorial = overview.tutorials.find(tutorial => !isTutorialCompleted(courseId, tutorial))
     const nextStep = nextIncompleteTutorial ? getNextStep(courseId, nextIncompleteTutorial) : null
@@ -222,12 +243,14 @@ export const LearnerPackTracker: React.FC = () => {
             <ol className="space-y-3">
                 {Array.from({ length: overview.totalWeeks }, (_, index) => index + 1).map((weekNum) => {
                     const tutorials = overview.tutorials.filter(tutorial => tutorial.week === weekNum)
-                    const milestone = milestonesByWeek[weekNum]
+                    const weekLogs = getWeekLogs(overview.habitMilestones, weekNum)
                     const weekAssessments = (overview.assessments ?? []).filter(assessment => assessment.weekDue === weekNum)
                     const completedInWeek = tutorials.filter(tutorial => isTutorialCompleted(courseId, tutorial)).length
                     const submittedInWeek = weekAssessments.filter(assessment => assessment.submission).length
-                    const weekItems = tutorials.length + weekAssessments.length
-                    const weekItemsDone = completedInWeek + submittedInWeek
+                    const reflectionsDue = weekLogs.filter(log => log.reflection?.week === weekNum)
+                    const reflectionsDone = reflectionsDue.filter(log => habitLogs.reflections[log.logType]).length
+                    const weekItems = tutorials.length + weekAssessments.length + reflectionsDue.length
+                    const weekItemsDone = completedInWeek + submittedInWeek + reflectionsDone
                     const isWeekCompleted = weekItems > 0 && weekItemsDone === weekItems
                     const isCurrentWeek = currentWeek === weekNum
                     const weekModules = moduleLabel(getGuideWeek(guide, weekNum)?.modules ?? [])
@@ -306,7 +329,7 @@ export const LearnerPackTracker: React.FC = () => {
                                                     ) : dueLabel ? (
                                                         <span className="text-teal font-medium">{dueLabel} due{isCurrentWeek && ' this week'}</span>
                                                     ) : (
-                                                        'Milestone week'
+                                                        getGuideWeek(guide, weekNum)?.videos ?? 'No new videos'
                                                     )}
                                                     {isCurrentWeek && <span className="sm:hidden text-primary font-semibold"> · Current week</span>}
                                                 </p>
@@ -323,56 +346,12 @@ export const LearnerPackTracker: React.FC = () => {
                                                     Live session {session.number}
                                                 </Badge>
                                             ))}
-                                            {milestone && (
-                                                <Badge variant="secondary" className="hidden sm:inline-flex text-[11px] bg-warning/10 text-warning border border-warning/20">
-                                                    {milestone.title}
-                                                </Badge>
-                                            )}
                                             <ChevronDown className={cn('size-4 text-muted-foreground transition-transform duration-200 ease-in-out', isWeekOpen && 'rotate-180')} />
                                         </div>
                                     </button>
                                 </CollapsibleTrigger>
 
                                 <CollapsibleContent className="px-4 pb-4 pt-1 space-y-3">
-                                    {milestone && (
-                                        <div className="p-3.5 rounded-lg bg-warning/5 border border-warning/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                                            <div className="flex items-center gap-2.5">
-                                                <div className="p-2 rounded-full bg-warning/10 text-warning">
-                                                    <Heart className="size-4" />
-                                                </div>
-                                                <div>
-                                                    <p className="text-xs font-semibold text-foreground">{milestone.title}</p>
-                                                    <p className="text-[11px] text-muted-foreground">
-                                                        Daily physical notebook log with dated Spoken Social check-in.
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <div className="flex items-center gap-1.5 flex-wrap">
-                                                {Array.from({ length: milestone.days }, (_, index) => index + 1).map((day) => {
-                                                    const isChecked = (habitLogs[milestone.logType] || []).some(checkin => checkin.dayNumber === day)
-                                                    return (
-                                                        <button
-                                                            key={day}
-                                                            type="button"
-                                                            onClick={() => handleHabitCheckin(milestone.logType, day)}
-                                                            disabled={isChecked || isCheckingIn}
-                                                            title={isChecked ? `Day ${day} checked in` : `Check in for day ${day}`}
-                                                            className={cn(
-                                                                'inline-flex items-center justify-center gap-1 min-h-11 min-w-11 sm:min-h-8 sm:min-w-0 px-2.5 font-mono text-[11px] font-medium rounded-md transition-all duration-200 ease-in-out',
-                                                                isChecked
-                                                                    ? 'bg-success/15 text-success cursor-default'
-                                                                    : 'bg-muted text-muted-foreground hover:bg-primary/20 hover:text-primary cursor-pointer'
-                                                            )}
-                                                        >
-                                                            {isChecked && <Check className="size-3" />}
-                                                            D{day}
-                                                        </button>
-                                                    )
-                                                })}
-                                            </div>
-                                        </div>
-                                    )}
-
                                     {tutorials.map(tutorial => (
                                         <TutorialRow
                                             key={tutorial.id}
@@ -394,6 +373,19 @@ export const LearnerPackTracker: React.FC = () => {
 
                                     {weekLiveSessions.map(session => (
                                         <WeekNote key={`live-${session.number}`} icon={Video} title={`Live session ${session.number}`} text={session.text} />
+                                    ))}
+
+                                    {weekLogs.map(log => (
+                                        <HabitLogCard
+                                            key={log.logType}
+                                            log={log}
+                                            weekNumber={weekNum}
+                                            checkins={habitLogs.logs[log.logType] ?? []}
+                                            reflection={habitLogs.reflections[log.logType]}
+                                            isBusy={isCheckingIn}
+                                            onCheckin={day => handleHabitCheckin(log.logType, day)}
+                                            onSubmitReflection={text => handleHabitReflection(log.logType, text)}
+                                        />
                                     ))}
 
                                     {weekNotes.map(note => (

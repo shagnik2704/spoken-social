@@ -127,7 +127,7 @@ class UserHabitLogCheckin(Base):
     user_id = Column(PG_UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     course_id = Column(String(50), ForeignKey("courses.id", ondelete="CASCADE"), nullable=False)
     log_type = Column(String(50), nullable=False)         # "emotion", "belief", "empathy", "breathing", "portfolio"
-    day_number = Column(Integer, nullable=False)          # 1 to 7
+    day_number = Column(Integer, nullable=False)          # 0 holds the end-of-log reflection; 1.. are dated check-ins
     checkin_date = Column(Date, nullable=False)
     
     # End of log summary reflection (150-200 words or 400-500 words for portfolio)

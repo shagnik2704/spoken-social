@@ -309,11 +309,25 @@ export interface LearnerPackOverviewTutorial {
     }
 }
 
-export interface HabitMilestone {
+export type HabitLogType = 'emotion' | 'belief' | 'empathy' | 'breathing' | 'portfolio'
+
+export interface HabitLogReflectionSpec {
     week: number
-    logType: 'emotion' | 'belief' | 'empathy' | 'breathing' | 'portfolio'
+    minWords: number
+    maxWords: number
+    prompts: string[]
+    note: string
+}
+
+/** A log kept in the learner's private notebook, ticked on the days they write in it. `days` is null when open-ended. */
+export interface HabitMilestone {
+    logType: HabitLogType
     title: string
-    days: number
+    startWeek: number
+    endWeek: number
+    days: number | null
+    instructions: string
+    reflection: HabitLogReflectionSpec | null
 }
 
 export interface CourseMaterialUrls {
@@ -372,14 +386,27 @@ export interface CourseGuide {
     liveSessionNote?: string | null
     revision?: { intro: string; items: string[] } | null
     finalExam?: string | null
+    steps?: string[]
+    logsIntro?: string[]
+    support?: string[]
+    logs?: HabitMilestone[]
 }
 
 export interface HabitLogCheckinItem {
     id: string
     dayNumber: number
     checkinDate: string
-    summaryReflection: string | null
-    summarySubmittedAt: string | null
+}
+
+export interface HabitLogReflection {
+    text: string
+    submittedAt: string | null
+}
+
+export interface HabitLogsResponse {
+    courseId: string
+    logs: Partial<Record<HabitLogType, HabitLogCheckinItem[]>>
+    reflections: Partial<Record<HabitLogType, HabitLogReflection>>
 }
 
 export type AssessmentKind = 'lab' | 'capstone'
