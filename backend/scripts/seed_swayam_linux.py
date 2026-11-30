@@ -2,7 +2,7 @@
 # Seed Complete SWAYAM Plus Linux Course
 # ============================================================
 # Fully idempotent seed script for local, staging, beta, or production.
-# Loads syllabus, readings, try-it activities, companion resources,
+# Loads the course guide, syllabus, readings, try-it activities, companion resources,
 # and 90 quiz questions from backend/data/linux_seed_data.json.
 #
 # Usage:
@@ -76,6 +76,7 @@ def seed_swayam_linux():
                 description=course_data["description"],
                 forum_category=course_data.get("forum_category", "Linux"),
                 ui_layout=course_data.get("ui_layout", "learner_pack"),
+                guide=course_data.get("guide"),
             )
             session.add(course)
             print(f"  ✓ Created Course: {course.title} (layout: {course.ui_layout})")
@@ -84,6 +85,7 @@ def seed_swayam_linux():
             course.description = course_data["description"]
             course.forum_category = course_data.get("forum_category", "Linux")
             course.ui_layout = course_data.get("ui_layout", "learner_pack")
+            course.guide = course_data.get("guide")
             print(f"  ✓ Updated Course: {course.title} (layout set to '{course.ui_layout}')")
         session.flush()
 

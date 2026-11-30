@@ -375,8 +375,39 @@ export interface CourseGuideModule {
     weeks: number[]
 }
 
+export interface CourseGuideLabs {
+    text: string[]
+    items: Array<{ name: string; covers: string; week: string }>
+}
+
+export interface CourseGuideHours {
+    total: string | null
+    intro: string | null
+    rows: Array<{ activity: string; hours: string; submit: string | null }>
+}
+
+export interface CourseGuideAudience {
+    items: string[]
+    note: string | null
+    roles: string[]
+}
+
 export interface CourseGuide {
     intro?: string | null
+    needs?: string[]
+    stepsNote?: string | null
+    labs?: CourseGuideLabs | null
+    examNote?: string | null
+    typing?: string | null
+    facts?: Array<{ label: string; value: string }>
+    about?: string | null
+    outcomesIntro?: string | null
+    outcomes?: string[]
+    outcomesNote?: string | null
+    skillsMap?: Array<{ module: string; lifeSkills: string; workSkills: string }>
+    audience?: CourseGuideAudience | null
+    hours?: CourseGuideHours | null
+    certificate?: string | null
     marks: Array<{ what: string; marks: string; how: string }>
     passRule?: string | null
     safetyRules: Array<{ title: string; text: string }>

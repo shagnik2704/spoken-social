@@ -238,7 +238,7 @@ export const LearnerPackTracker: React.FC = () => {
 
             <CourseMaterialsCard courseId={courseId} urls={overview.materials} />
 
-            {guide && <CourseGuideCard guide={guide} />}
+            {guide && <CourseGuideCard guide={guide} defaultOpen={completedTuts === 0} />}
 
             <ol className="space-y-3">
                 {Array.from({ length: overview.totalWeeks }, (_, index) => index + 1).map((weekNum) => {
@@ -255,7 +255,7 @@ export const LearnerPackTracker: React.FC = () => {
                     const isCurrentWeek = currentWeek === weekNum
                     const weekModules = moduleLabel(getGuideWeek(guide, weekNum)?.modules ?? [])
                     const weekLiveSessions = getWeekLiveSessions(guide, weekNum)
-                    const weekNotes = getWeekNotes(guide, weekNum)
+                    const weekNotes = getWeekNotes(guide, weekNum, (overview.assessments ?? []).length > 0)
                     const isWeekOpen = openWeeks[weekNum] ?? (opensAllWeeks || isCurrentWeek)
                     const isUpcoming = currentWeek !== undefined && weekNum > currentWeek && !isWeekCompleted
                     const weekPercent = weekItems > 0 ? Math.round((weekItemsDone / weekItems) * 100) : 0

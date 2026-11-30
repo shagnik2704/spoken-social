@@ -4,7 +4,316 @@
     "title": "Linux",
     "description": "A 2-credit, 12-week online course covering Linux operating system, terminal commands, shell utilities, permissions, process management, and stream text processing with grep and sed.",
     "forum_category": "Linux",
-    "ui_layout": "learner_pack"
+    "ui_layout": "learner_pack",
+    "guide": {
+      "intro": "This is a 2-credit, 12-week online course on SWAYAM Plus, about 5 hours of learning a week. You watch the videos on the Spoken Tutorial website and do everything else on Spoken Social. You learn Linux by doing: most of your time goes into typing commands in the Ubuntu terminal and seeing what they do.",
+      "needs": [
+        "A Windows computer with at least 4 GB RAM and 50 GB of free disk space, with virtualization switched on. In Tutorials 1 and 2 you install VirtualBox and Ubuntu Linux 24.04 on it.",
+        "Or, instead, a seat in a college computer lab that has Ubuntu installed. If you use a lab, you can skip the installation steps in Tutorials 1 and 2, but still watch the videos.",
+        "A working internet connection, to install software in Tutorials 1, 2 and 4.",
+        "No earlier Linux knowledge. You only need to be comfortable using a computer and a keyboard."
+      ],
+      "steps": [
+        "Watch the tutorial video on the Spoken Tutorial website. Type along in your own Ubuntu terminal as you watch. Download the code files from the Code Files link on the same page. The website records the video as watched.",
+        "Go to Spoken Social and open the tutorial. You will find three things there: the reading, the practice task and the quiz.",
+        "Read the reading (2\u20133 pages). Then click Mark as done.",
+        "Do the practice task (\"Try it\") in the Ubuntu terminal.",
+        "Submit the commands you ran and their output on Spoken Social. Copy and paste them as text. For Tutorials 1 and 2 you upload a screenshot instead. Never paste a real password.",
+        "Share a question, a tip or a fix on the forum, if you wish. This is always optional.",
+        "Take the quiz (5 questions) on Spoken Social. It is marked by computer. Tutorials 1 and 2 have no quiz; your screenshot shows what you learned."
+      ],
+      "stepsNote": null,
+      "labs": {
+        "text": [
+          "At the end of each module you do one lab: a longer task that uses the commands from the whole module. There are five labs, due in Weeks 2, 4, 6, 8 and 11.",
+          "In Weeks 11 and 12 you do a capstone project. You set up a project folder, create a second user, and use pipes, grep, sort, cut and sed to build three reports from a sample student-records file."
+        ],
+        "items": []
+      },
+      "examNote": "The final exam tests whether you can use Linux, not whether you remember the videos. Most commands and files in it will be new. About 40% of the questions ask you to read a command and predict its output, and 30% ask you to choose the right command for a task. The best way to prepare is to practise in the terminal every week.",
+      "typing": "In the readings, commands are shown in code blocks like this:\n\n```bash\nls -l\n```\n\nType the command exactly as shown and press Enter. Linux is case-sensitive: ls and LS are not the same. Spaces matter too: ls -l is not the same as ls-l. To open a terminal in Ubuntu, press Ctrl + Alt + T.",
+      "marks": [
+        {
+          "what": "18 quizzes, one for each of Tutorials 3\u201320 (5 questions each)",
+          "marks": "5%",
+          "how": "By computer. The best 16 of 18 scores count."
+        },
+        {
+          "what": "20 practice tasks, with commands and output",
+          "marks": "5%",
+          "how": "For completion: did you paste the commands and output for every step?"
+        },
+        {
+          "what": "5 labs, submitted in Weeks 2, 4, 6, 8 and 11",
+          "marks": "5%",
+          "how": "By evaluators, with a checklist: the right commands and the right output"
+        },
+        {
+          "what": "Capstone project, submitted in Week 12",
+          "marks": "5%",
+          "how": "By evaluators, with a marking guide"
+        },
+        {
+          "what": "Final exam after Week 12 (50 multiple-choice questions, 90 minutes, supervised)",
+          "marks": "80%",
+          "how": "By computer"
+        }
+      ],
+      "passRule": "To pass, you need at least 40% overall and at least 40% in the final exam. Marks are subject to approval by SWAYAM Plus.",
+      "safetyRules": [
+        {
+          "title": "Your commands, outputs, lab work and capstone note are seen only by you and the course evaluators.",
+          "text": ""
+        },
+        {
+          "title": "College coordinators see only completion and quiz scores.",
+          "text": ""
+        },
+        {
+          "title": "Never paste a real password, and never paste personal details such as your phone number.",
+          "text": "When a task uses the passwd command, show the command only, not what you typed."
+        }
+      ],
+      "weeks": [
+        {
+          "week": 1,
+          "topic": "Setting Up Linux",
+          "modules": [
+            1
+          ],
+          "videos": "Course overview; Tutorials 1\u20132",
+          "alsoThisWeek": "Introduce yourself on the forum. Post any installation problems"
+        },
+        {
+          "week": 2,
+          "topic": "Setting Up Linux",
+          "modules": [
+            1
+          ],
+          "videos": "Tutorials 3\u20134",
+          "alsoThisWeek": "Lab 1. Live session 1"
+        },
+        {
+          "week": 3,
+          "topic": "Linux Command Basics",
+          "modules": [
+            2
+          ],
+          "videos": "Tutorials 5\u20136",
+          "alsoThisWeek": ""
+        },
+        {
+          "week": 4,
+          "topic": "Linux Command Basics",
+          "modules": [
+            2
+          ],
+          "videos": "Tutorials 7\u20138",
+          "alsoThisWeek": "Lab 2"
+        },
+        {
+          "week": 5,
+          "topic": "Files, Streams and Processes",
+          "modules": [
+            3
+          ],
+          "videos": "Tutorials 9\u201310",
+          "alsoThisWeek": ""
+        },
+        {
+          "week": 6,
+          "topic": "Files, Streams and Processes",
+          "modules": [
+            3
+          ],
+          "videos": "Tutorials 11\u201312",
+          "alsoThisWeek": "Lab 3"
+        },
+        {
+          "week": 7,
+          "topic": "Environment, Users and Permissions",
+          "modules": [
+            4
+          ],
+          "videos": "Tutorials 13\u201314",
+          "alsoThisWeek": ""
+        },
+        {
+          "week": 8,
+          "topic": "Environment, Users and Permissions",
+          "modules": [
+            4
+          ],
+          "videos": "Tutorial 15",
+          "alsoThisWeek": "Lab 4. Catch up on anything you have missed"
+        },
+        {
+          "week": 9,
+          "topic": "Text Processing",
+          "modules": [
+            5
+          ],
+          "videos": "Tutorials 16\u201317",
+          "alsoThisWeek": ""
+        },
+        {
+          "week": 10,
+          "topic": "Text Processing",
+          "modules": [
+            5
+          ],
+          "videos": "Tutorials 18\u201319",
+          "alsoThisWeek": ""
+        },
+        {
+          "week": 11,
+          "topic": "Text Processing",
+          "modules": [
+            5
+          ],
+          "videos": "Tutorial 20",
+          "alsoThisWeek": "Lab 5. Start the capstone project. Live session 2"
+        },
+        {
+          "week": 12,
+          "topic": "Week 12",
+          "modules": [],
+          "videos": "No new videos",
+          "alsoThisWeek": "Submit the capstone project. Revise for the final exam"
+        }
+      ],
+      "modules": [
+        {
+          "number": 1,
+          "title": "Setting Up Linux",
+          "summary": [
+            "Module 1 has four tutorials over Weeks 1\u20132. You build your own Linux computer inside your Windows computer, find your way around the Ubuntu desktop, and learn how Linux installs software."
+          ],
+          "tutorials": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "weeks": [
+            1,
+            2
+          ]
+        },
+        {
+          "number": 2,
+          "title": "Linux Command Basics",
+          "summary": [
+            "Module 2 has four tutorials over Weeks 3\u20134. You learn what the shell is, use your first everyday commands, see how every command is built, and learn to find help for any command on your own."
+          ],
+          "tutorials": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "weeks": [
+            3,
+            4
+          ]
+        },
+        {
+          "number": 3,
+          "title": "Files, Streams and Processes",
+          "summary": [
+            "Module 3 has four tutorials over Weeks 5\u20136. You learn how Linux organises files and folders, how to create, copy, move and delete them safely, how to send a command's output into a file or into another command, and how to see what is running on your computer."
+          ],
+          "tutorials": [
+            9,
+            10,
+            11,
+            12
+          ],
+          "weeks": [
+            5,
+            6
+          ]
+        },
+        {
+          "number": 4,
+          "title": "Environment, Users and Permissions",
+          "summary": [
+            "Module 4 has three tutorials over Weeks 7\u20138. You make the shell your own with variables, history and shortcuts, create and manage user accounts, check disk space, and control who can read, change or run each file."
+          ],
+          "tutorials": [
+            13,
+            14,
+            15
+          ],
+          "weeks": [
+            7,
+            8
+          ]
+        },
+        {
+          "number": 5,
+          "title": "Text Processing",
+          "summary": [
+            "Module 5 has five tutorials over Weeks 9\u201311. You learn to pick out, sort, search and change text in files: the everyday work of reading logs, cleaning data and producing reports on a Linux system."
+          ],
+          "tutorials": [
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "weeks": [
+            9,
+            10,
+            11
+          ]
+        }
+      ],
+      "liveSessions": [
+        {
+          "number": 1,
+          "week": 2,
+          "text": "Live session 1 in Week 2 helps with installation, when learners most often get stuck."
+        },
+        {
+          "number": 2,
+          "week": 11,
+          "text": "Live session 2 in Week 11 covers grep, sed, the capstone and the final exam."
+        }
+      ],
+      "liveSessionNote": "Both live sessions are one-hour online question-and-answer sessions. Post your questions on the forum beforehand. The sessions are recorded and carry no marks.",
+      "revision": {
+        "intro": "Can you do each of these without looking it up? Tick each one when you can.",
+        "items": [
+          "Install a package with apt, and explain what sudo and apt update do (Module 1)",
+          "Name the three parts of a command, and find help with man, --help and apropos (Module 2)",
+          "Use date with format codes, and echo with \\n and \\t (Module 2)",
+          "Move around the file system with cd, pwd and paths, and create and remove folders (Module 3)",
+          "Copy, move, compare, count and delete files safely (Module 3)",
+          "Use >, >>, 2> and | , and say what each does (Module 3)",
+          "Read the output of ps -ef, including PID and PPID (Module 3)",
+          "Show and use environment variables, history and aliases (Module 4)",
+          "Create a user, check UID and GID, and check disk space with df and du (Module 4)",
+          "Read permissions from ls -l and set them with chmod, using letters or numbers (Module 4)",
+          "Use head, tail, sort, cut and paste, including on fields separated by | (Module 5)",
+          "Search with grep and its options -i, -v, -n and -c, and with ^, $, . and square brackets (Module 5)",
+          "Select lines with sed -n and p, and replace and delete with s, g and d (Module 5)"
+        ]
+      },
+      "finalExam": "The final exam is held after Week 12. It has 50 multiple-choice questions, takes 90 minutes, and is supervised. It counts for 80% of your marks, and you need at least 40% in it to pass. Most commands and files in the exam will be new, not the ones from the videos. You cannot pass by memorising the tutorials. You pass by understanding what each command and option does, which comes from practice.",
+      "audience": {
+        "items": [],
+        "note": null,
+        "roles": [
+          "Linux Administrator",
+          "DevOps Engineer",
+          "Cloud Engineer",
+          "System Administrator",
+          "Cybersecurity Professional"
+        ]
+      }
+    }
   },
   "programme": {
     "id": "swayam_plus",
@@ -14,7 +323,7 @@
   },
   "batch": {
     "id": "linux-swayam-2026-nov",
-    "name": "SWAYAM Plus 2026–27",
+    "name": "SWAYAM Plus 2026\u201327",
     "course_id": "linux",
     "programme_id": "swayam_plus",
     "start_date": "2026-11-01",

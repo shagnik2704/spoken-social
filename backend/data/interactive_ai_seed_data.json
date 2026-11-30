@@ -265,7 +265,33 @@
           "Read a program made of functions, a dictionary and a menu loop (Module 4)"
         ]
       },
-      "finalExam": "The final exam is held after Week 12. It has 50 multiple-choice questions, takes 90 minutes, and is supervised. It counts for 80% of your marks, and you need at least 40% in it to pass."
+      "finalExam": "The final exam is held after Week 12. It has 50 multiple-choice questions, takes 90 minutes, and is supervised. It counts for 80% of your marks, and you need at least 40% in it to pass.",
+      "needs": [
+        "A computer with Ubuntu Linux 24.04 (the version used in the recordings), at least 4 GB RAM and about 5 GB of free disk space for the software and libraries.",
+        "Or, instead, a seat in a college computer lab that has Ubuntu, Python 3 and an internet connection.",
+        "A working internet connection, to install Jupyter, Python libraries and VS Code, and to use GitHub in Module 4.",
+        "Basic use of the Ubuntu terminal: opening it, typing a command and pressing Enter. You do not need to know Python or AI already.",
+        "A free GitHub account, which you create in Tutorial 18."
+      ],
+      "steps": [
+        "Watch the tutorial video on the Spoken Tutorial website. Type along on your own computer as you watch. Download the code files from the Code Files link on the same page. The website records the video as watched.",
+        "Go to Spoken Social and open the tutorial. You will find three things there: the reading, the practice task and the quiz.",
+        "Read the reading (2–3 pages). Then click Mark as done.",
+        "Do the practice task (\"Try it\") on your computer.",
+        "Submit your work on Spoken Social, as the task asks: the code you ran and its output, pasted as text, or a screenshot. Never paste a real password.",
+        "Share a question, a tip or a fix on the forum, if you wish. This is always optional.",
+        "Take the quiz (5 questions) on Spoken Social. It is marked by computer."
+      ],
+      "stepsNote": "AI tools change often. If you cannot find a button or get stuck at a step, you may ask any conversational AI chatbot for help. Say what you were trying to do and paste the exact error message.",
+      "labs": {
+        "text": [
+          "At the end of each module you do one lab: a longer task that uses what you learned in the whole module. There are four labs, due in Weeks 2, 5, 8 and 11.",
+          "In Weeks 11 and 12 you do a capstone project. You explore a class's marks in Jupyter, turn your steps into a program in VS Code, track it with Git and put it on GitHub."
+        ],
+        "items": []
+      },
+      "examNote": "The final exam tests whether you can use these tools, not whether you remember the videos. Most of the code and files in it will be new. About 40% of the questions ask you to read a short piece of code or a command and predict what happens, and 30% ask you to choose the right command or step for a task. The best way to prepare is to practise on your computer every week.",
+      "typing": "In the readings, commands and code are shown in code blocks like this:\n\n```bash\npython3 --version\n```\n\nCommands for the terminal are typed in the Ubuntu terminal (press Ctrl + Alt + T to open it) and run with Enter. Python code is typed in a Jupyter notebook cell and run with Shift + Enter, or saved in a .py file in VS Code. Python is case-sensitive: print and Print are not the same. Spaces at the start of a line also matter in Python."
     }
   },
   "programme": {

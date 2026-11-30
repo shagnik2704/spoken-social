@@ -84,17 +84,13 @@ export const getGuideWeek = (guide: CourseGuide | null | undefined, weekNumber: 
 const WEEK_TOPICS_OVER_GUIDE: Record<string, Record<number, string>> = {
     [INTERACTIVE_AI_COURSE_ID]: INTERACTIVE_AI_WEEK_TOPICS,
     [DEEP_LEARNING_COURSE_ID]: DEEP_LEARNING_WEEK_TOPICS,
+    [LINUX_COURSE_ID]: LINUX_WEEK_TOPICS,
 }
 
 export const getWeekTopic = (weekNumber: number, courseId?: string | null, guide?: CourseGuide | null): string => {
     const courseTopic = courseId ? WEEK_TOPICS_OVER_GUIDE[courseId]?.[weekNumber] : undefined
     if (courseTopic) return courseTopic
-    const guideTopic = getGuideWeek(guide, weekNumber)?.topic
-    if (guideTopic) return guideTopic
-    if (isLinuxCourse(courseId)) {
-        return LINUX_WEEK_TOPICS[weekNumber] || `Week ${weekNumber}`
-    }
-    return `Week ${weekNumber}`
+    return getGuideWeek(guide, weekNumber)?.topic || `Week ${weekNumber}`
 }
 
 export const moduleLabel = (modules: number[]): string => {
@@ -107,11 +103,11 @@ const SUBMISSION_NOTE = /^(?:Submit\s+)?(?:Lab \d+|the capstone project)$/i
 const LOG_NOTE = /\b(?:log|journal|portfolio)\b/i
 
 /** Schedule notes for a week that the week's own rows don't already show (submissions, logs and live sessions have rows). */
-export const getWeekNotes = (guide: CourseGuide | null | undefined, weekNumber: number): string[] =>
+export const getWeekNotes = (guide: CourseGuide | null | undefined, weekNumber: number, hasSubmissionRows = true): string[] =>
     (getGuideWeek(guide, weekNumber)?.alsoThisWeek ?? '')
         .split(/\.\s+/)
         .map(note => note.replace(/\.$/, '').trim())
-        .filter(note => note && !SUBMISSION_NOTE.test(note) && !/^Live session \d+$/i.test(note))
+        .filter(note => note && !(hasSubmissionRows && SUBMISSION_NOTE.test(note)) && !/^Live session \d+$/i.test(note))
         .filter(note => !(guide?.logs?.length && LOG_NOTE.test(note)))
 
 export const getWeekLogs = (logs: HabitMilestone[], weekNumber: number): HabitMilestone[] =>

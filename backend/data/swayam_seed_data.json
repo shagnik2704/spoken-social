@@ -361,7 +361,118 @@
             "note": "Your portfolio itself stays private. Only this reflection is submitted. It is marked for completion, not for what you write."
           }
         }
-      ]
+      ],
+      "needs": [],
+      "stepsNote": null,
+      "labs": null,
+      "examNote": null,
+      "typing": null,
+      "facts": [
+        {
+          "label": "Credits",
+          "value": "2"
+        },
+        {
+          "label": "Total learning time",
+          "value": "60 hours (the National Credit Framework, NCrF, counts 30 hours for each credit)"
+        },
+        {
+          "label": "Length",
+          "value": "12 weeks, about 5 hours a week"
+        },
+        {
+          "label": "Parts",
+          "value": "3 modules, 17 tutorials"
+        },
+        {
+          "label": "Videos",
+          "value": "About 1 hour 50 minutes: our 17 tutorials plus a 5–7 minute overview video"
+        }
+      ],
+      "about": null,
+      "outcomesIntro": "By the end of the course, learners will be able to:",
+      "outcomes": [
+        "Notice their emotions and understand what each emotion is telling them.",
+        "Tell the difference between what happened and how they see it.",
+        "Understand how beliefs form and how they shape the way we see things.",
+        "Replace an unhelpful belief with a better one, and keep track of the change.",
+        "Give feedback instead of judging, using \"I\" sentences.",
+        "See a situation from another person's point of view.",
+        "Learn from mistakes by reflecting, using the word \"yet\" and asking for help.",
+        "Use a simple breathing exercise to calm down under stress.",
+        "Make and follow a personal growth plan."
+      ],
+      "outcomesNote": "Why this matters for jobs. These skills match the WHO's ten life skills and the skills employers look for.",
+      "skillsMap": [
+        {
+          "module": "1. Understanding Emotions",
+          "lifeSkills": "Knowing yourself, handling emotions",
+          "workSkills": "Managing your emotions"
+        },
+        {
+          "module": "2. Understanding Ourselves and Others",
+          "lifeSkills": "Thinking clearly, communicating well, empathy, getting along with people",
+          "workSkills": "Giving and taking feedback, teamwork"
+        },
+        {
+          "module": "3. Developing a Growth Mindset",
+          "lifeSkills": "Handling stress, solving problems, making decisions",
+          "workSkills": "Bouncing back, learning quickly, staying calm under pressure"
+        }
+      ],
+      "audience": null,
+      "hours": {
+        "total": "60",
+        "intro": "The videos are short, so most of the learning happens through reading, reflection and practice.",
+        "rows": [
+          {
+            "activity": "Watching and rewatching videos",
+            "hours": "4",
+            "submit": null
+          },
+          {
+            "activity": "Reading",
+            "hours": "11",
+            "submit": null
+          },
+          {
+            "activity": "Reflection and practice (one task per tutorial)",
+            "hours": "12",
+            "submit": "17 short written reflections"
+          },
+          {
+            "activity": "Real-life logs, kept over several days",
+            "hours": "8",
+            "submit": "4 logs"
+          },
+          {
+            "activity": "Forum discussion (sharing is optional)",
+            "hours": "4",
+            "submit": "Forum posts"
+          },
+          {
+            "activity": "Live question sessions",
+            "hours": "2",
+            "submit": "Questions posted; session or recording watched"
+          },
+          {
+            "activity": "Quizzes",
+            "hours": "3",
+            "submit": "17 quizzes, 85 questions"
+          },
+          {
+            "activity": "Personal Growth Portfolio",
+            "hours": "10",
+            "submit": "One portfolio"
+          },
+          {
+            "activity": "Revision and final exam",
+            "hours": "6",
+            "submit": "Final exam"
+          }
+        ]
+      },
+      "certificate": null
     }
   },
   "batch": {
