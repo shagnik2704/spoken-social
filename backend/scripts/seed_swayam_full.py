@@ -206,13 +206,14 @@ def seed_swayam_full():
         print(f"  ✓ Verified/Updated all {q_count} Quiz Questions")
 
         # 8. Demo Student Account (swayam.student@spoken-tutorial.org)
+        DEMO_DISPLAY_NAME = "SWAYAM Plus Learner"
         demo_email = "swayam.student@spoken-tutorial.org"
         user = session.query(User).filter_by(email=demo_email).first()
         if not user:
             user = User(
                 id=uuid.uuid4(),
                 username="@swayam_learner",
-                display_name="Swayam Learner",
+                display_name=DEMO_DISPLAY_NAME,
                 email=demo_email,
                 role="student",
                 xp_total=0,
@@ -222,6 +223,7 @@ def seed_swayam_full():
             session.flush()
             print(f"  ✓ Created Demo Student: {demo_email}")
         else:
+            user.display_name = DEMO_DISPLAY_NAME
             print(f"  ✓ Demo Student exists: {demo_email}")
 
         # Ensure enrolled in the course under its batch

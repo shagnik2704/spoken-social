@@ -3,13 +3,10 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { isLessonPath } from '@/lib/learnerPack'
 import { useUserStore } from '@/store/userStore'
 import { useTheme } from '@/hooks/useTheme'
-import { useComposeModal } from '@/hooks/useComposeModal'
 import {
     Search,
     Bell,
-    Home,
     LayoutDashboard,
-    PlusCircle,
     User,
     Moon,
     Sun,
@@ -43,16 +40,14 @@ import {
 import { useAuthStore } from '@/store/authStore'
 import { CourseBatchSelector } from './CourseBatchSelector'
 
-// Navigation items for the sidebar/bottom nav
+// Most important first: the phone bar shows them left to right.
 const navItems = [
-    { icon: Home, label: 'Feed', path: '/feed', roles: ['student', 'coordinator', 'admin'] },
     { icon: LayoutDashboard, label: 'Dashboard', path: '/dashboard', roles: ['student'] },
-    { icon: PlusCircle, label: 'Post', path: '/post', roles: ['student'] },
+    { icon: Library, label: 'My courses', path: '/landing', roles: ['student', 'coordinator', 'admin'] },
     { icon: Trophy, label: 'Leaderboard', path: '/leaderboard', roles: ['student'] },
-    { icon: User, label: 'Profile', path: '/profile', roles: ['student', 'coordinator', 'admin'] },
     { icon: Users, label: 'My Learners', path: '/coordinator', roles: ['coordinator'] },
     { icon: Shield, label: 'Admin Panel', path: '/admin', roles: ['admin'] },
-    { icon: Library, label: 'My courses', path: '/landing', roles: ['student', 'coordinator', 'admin'] },
+    { icon: User, label: 'Profile', path: '/profile', roles: ['student', 'coordinator', 'admin'] },
 ]
 
 
@@ -263,42 +258,6 @@ export function DesktopSidebar() {
                             .map((item) => {
                                 const isActive = isNavItemActive(item.path, location.pathname)
 
-                                // Post / Feed disabled buttons with Tooltips
-                                if (item.label === 'Post' || item.label === 'Feed') {
-                                    const disabledItem = (
-                                        <div
-                                            className="flex items-center h-10 w-full rounded-xl text-sm font-medium text-muted-foreground opacity-50 cursor-not-allowed px-3.5 gap-3 overflow-hidden"
-                                        >
-                                            <div className="size-5 shrink-0 flex items-center justify-center">
-                                                <item.icon className="size-5 shrink-0" />
-                                            </div>
-                                            <div
-                                                className={cn(
-                                                    "flex items-center min-w-0 flex-1 overflow-hidden transition-all duration-300 ease-in-out whitespace-nowrap",
-                                                    isCollapsed
-                                                        ? "max-w-0 opacity-0 -translate-x-3 pointer-events-none"
-                                                        : "max-w-[160px] opacity-100 translate-x-0"
-                                                )}
-                                            >
-                                                <span className="truncate text-sm font-medium">{item.label}</span>
-                                            </div>
-                                        </div>
-                                    )
-
-                                    return (
-                                        <TooltipProvider key={item.label} delayDuration={150}>
-                                            <Tooltip>
-                                                <TooltipTrigger asChild>
-                                                    {disabledItem}
-                                                </TooltipTrigger>
-                                                <TooltipContent side="right" sideOffset={8}>
-                                                    <p>{item.label}: Coming soon!</p>
-                                                </TooltipContent>
-                                            </Tooltip>
-                                        </TooltipProvider>
-                                    )
-                                }
-
                                 const navLink = (
                                     <Link
                                         to={item.path}
@@ -389,7 +348,6 @@ export function DesktopSidebar() {
 
 export function MobileBottomNav() {
     const location = useLocation()
-    const { open: openCompose } = useComposeModal()
     const user = useUserStore(state => state.user)
     const courses = useUserStore(state => state.courses)
     const hasSingleCourseOnly = (user?.role || 'student') === 'student' && courses.length <= 1 && (courses[0]?.batches?.length ?? 0) <= 1
@@ -405,53 +363,18 @@ export function MobileBottomNav() {
                     .map((item) => {
                         const isActive = isNavItemActive(item.path, location.pathname)
 
-                        // Post button opens the compose modal
-                        if (item.label === 'Post') {
-                            return (
-                                <button
-                                    key={item.label}
-                                    onClick={openCompose}
-                                    className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-lg transition-all"
-                                >
-                                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary shadow-lg shadow-primary/30 -mt-3">
-                                        <PlusCircle className="h-5 w-5 text-primary-foreground" />
-                                    </div>
-                                </button>
-                            )
-                        }
-
-                        if (item.label === 'Feed') {
-                            return (
-                                <TooltipProvider key={item.label}>
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <div className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-lg text-muted-foreground opacity-50 cursor-not-allowed">
-                                                <item.icon className="h-5 w-5" />
-                                                <span className="text-[10px] font-medium">{item.label}</span>
-                                            </div>
-                                        </TooltipTrigger>
-                                        <TooltipContent side="top">
-                                            <p>Coming soon!</p>
-                                        </TooltipContent>
-                                    </Tooltip>
-                                </TooltipProvider>
-                            )
-                        }
-
-
-
                         return (
                             <Link
                                 key={item.label}
                                 to={item.path}
-                                className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-lg transition-all
+                                className={`flex flex-1 min-w-0 min-h-11 flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-lg transition-colors duration-200 ease-in-out
                                 ${isActive
                                         ? 'text-primary'
                                         : 'text-muted-foreground hover:text-foreground'
                                     }`}
                             >
                                 <item.icon className="h-5 w-5" />
-                                <span className="text-[10px] font-medium">{item.label}</span>
+                                <span className="max-w-full truncate text-[10px] font-medium">{item.label}</span>
                                 {isActive && (
                                     <div className="h-0.5 w-4 rounded-full bg-primary mt-0" />
                                 )}
