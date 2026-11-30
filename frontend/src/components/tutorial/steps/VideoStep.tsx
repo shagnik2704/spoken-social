@@ -13,6 +13,7 @@ export const VideoStep: React.FC<TutorialStepProps> = ({ detail, workspace, nav 
         courseId: detail.courseId,
         forumCategory: detail.forumCategory,
         tutorialTitle: detail.title,
+        videoUrl,
         videoPositionSeconds: workspace.videoPositionSeconds,
     })
 
