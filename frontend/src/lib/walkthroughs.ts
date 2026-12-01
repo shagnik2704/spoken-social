@@ -20,7 +20,7 @@ const WALKTHROUGHS: Record<string, CourseWalkthrough> = {
     [EMPATHY_COURSE_ID]: {
         videoUrl: '/walkthroughs/empathy-growth-mindset.mp4',
         posterUrl: '/walkthroughs/empathy-growth-mindset-poster.svg',
-        durationLabel: '4:35',
+        durationLabel: '4:39',
         summary: 'Weeks, logs and the forum',
         published: true,
     },
