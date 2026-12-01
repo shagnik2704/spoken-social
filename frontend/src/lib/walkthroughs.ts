@@ -1,4 +1,10 @@
-import { EMPATHY_COURSE_ID, LINUX_COURSE_ID } from '@/lib/learnerPack'
+import {
+    CREATIVE_AI_COURSE_ID,
+    DEEP_LEARNING_COURSE_ID,
+    EMPATHY_COURSE_ID,
+    INTERACTIVE_AI_COURSE_ID,
+    LINUX_COURSE_ID,
+} from '@/lib/learnerPack'
 
 export interface CourseWalkthrough {
     videoUrl: string
@@ -22,6 +28,27 @@ const WALKTHROUGHS: Record<string, CourseWalkthrough> = {
         posterUrl: '/walkthroughs/empathy-growth-mindset-poster.svg',
         durationLabel: '4:39',
         summary: 'Weeks, logs and the forum',
+        published: true,
+    },
+    [INTERACTIVE_AI_COURSE_ID]: {
+        videoUrl: '/walkthroughs/interactive-ai-tools.mp4',
+        posterUrl: '/walkthroughs/interactive-ai-tools-poster.svg',
+        durationLabel: '4:14',
+        summary: 'Weeks, steps, XP and the forum',
+        published: true,
+    },
+    [CREATIVE_AI_COURSE_ID]: {
+        videoUrl: '/walkthroughs/being-creative-with-ai.mp4',
+        posterUrl: '/walkthroughs/being-creative-with-ai-poster.svg',
+        durationLabel: '4:16',
+        summary: 'Weeks, steps, XP and the forum',
+        published: true,
+    },
+    [DEEP_LEARNING_COURSE_ID]: {
+        videoUrl: '/walkthroughs/deep-learning-frameworks.mp4',
+        posterUrl: '/walkthroughs/deep-learning-frameworks-poster.svg',
+        durationLabel: '4:16',
+        summary: 'Weeks, steps, XP and the forum',
         published: true,
     },
 }
