@@ -7,15 +7,12 @@ import {
     ChevronDown,
     Clock,
     FlaskConical,
-    GraduationCap,
     HeartHandshake,
     Info,
     Keyboard,
     Layers,
     ListChecks,
     NotebookPen,
-    Percent,
-    ShieldCheck,
     Target,
     Users,
     Video,
@@ -25,7 +22,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Card } from '@/components/ui/card'
 import { READING_COMPONENTS } from '@/components/tutorial/readingMarkdown'
-import { EXAM_EMPHASIS, getExamFacts, getIntroFacts, type GuideFact } from '@/lib/courseGuideFacts'
+import { getIntroFacts, type GuideFact } from '@/lib/courseGuideFacts'
 import { cn } from '@/lib/utils'
 import type { CourseGuide } from '@/types'
 
@@ -86,17 +83,6 @@ const FactStrip: React.FC<{ facts: GuideFact[]; className?: string }> = ({ facts
         ))}
     </dl>
 )
-
-const Emphasized: React.FC<{ text: string; patterns: RegExp[] }> = ({ text, patterns }) => {
-    const combined = new RegExp(`(${patterns.map(pattern => pattern.source).join('|')})`, 'g')
-    return (
-        <>
-            {text.split(combined).map((part, index) =>
-                index % 2 === 1 ? <strong key={index} className="font-semibold text-foreground">{part}</strong> : part
-            )}
-        </>
-    )
-}
 
 const Paragraphs: React.FC<{ items: string[]; className?: string }> = ({ items, className }) => (
     <div className="space-y-2">
@@ -367,67 +353,7 @@ const ScheduleTab: React.FC<{ guide: CourseGuide }> = ({ guide }) => (
     </>
 )
 
-const MarksTab: React.FC<{ guide: CourseGuide }> = ({ guide }) => {
-    const examFacts = getExamFacts(guide.finalExam)
-    return (
-        <>
-            {hasItems(guide.marks) && (
-                <GuideSection icon={Percent} title="What counts towards your marks">
-                    <ul className="divide-y divide-border/60 rounded-xl border border-border">
-                        {guide.marks.map(row => (
-                            <li key={row.what} className="flex items-center justify-between gap-4 p-3.5">
-                                <span className="min-w-0">
-                                    <span className="block text-sm font-bold text-foreground">{row.what}</span>
-                                    <span className="block text-sm text-muted-foreground">{row.how}</span>
-                                </span>
-                                <span className="shrink-0 font-mono text-xl font-bold text-teal">{row.marks}</span>
-                            </li>
-                        ))}
-                    </ul>
-                    {guide.passRule && <Callout tone="warning">{guide.passRule}</Callout>}
-                    {guide.certificate && <Callout tone="highlight">{guide.certificate}</Callout>}
-                </GuideSection>
-            )}
-            {(guide.finalExam || guide.examNote || guide.revision) && (
-                <GuideSection icon={GraduationCap} title="Final exam">
-                    {examFacts.length > 0 && <FactStrip facts={examFacts} />}
-                    {guide.finalExam && (
-                        <p className="text-sm leading-6 text-foreground/85">
-                            <Emphasized text={guide.finalExam} patterns={EXAM_EMPHASIS} />
-                        </p>
-                    )}
-                    {guide.examNote && guide.examNote !== guide.finalExam && (
-                        <Callout tone="highlight">
-                            <span className="block font-semibold text-foreground">How to prepare</span>
-                            <Emphasized text={guide.examNote} patterns={EXAM_EMPHASIS} />
-                        </Callout>
-                    )}
-                    {guide.revision && (
-                        <div className="space-y-1.5">
-                            <SubHeading>{guide.revision.intro}</SubHeading>
-                            <ul className="list-disc pl-5 space-y-1 text-sm leading-6 text-foreground/85 marker:text-teal">
-                                {guide.revision.items.map(item => <li key={item}>{item}</li>)}
-                            </ul>
-                        </div>
-                    )}
-                </GuideSection>
-            )}
-            {hasItems(guide.safetyRules) && (
-                <GuideSection icon={ShieldCheck} title="Who sees your work">
-                    <ul className="grid gap-2 sm:grid-cols-2">
-                        {guide.safetyRules.map(rule => (
-                            <li key={rule.title} className="p-3.5 rounded-lg border border-warning/30 border-l-4 border-l-warning bg-warning/[0.06] text-sm leading-6 text-foreground/85">
-                                <span className="block font-bold text-foreground">{rule.title}</span> {rule.text}
-                            </li>
-                        ))}
-                    </ul>
-                </GuideSection>
-            )}
-        </>
-    )
-}
-
-type TabId = 'start' | 'about' | 'schedule' | 'marks'
+type TabId = 'start' | 'about' | 'schedule'
 
 const TABS: Array<{ id: TabId; label: string; has: (guide: CourseGuide) => boolean; Panel: React.FC<{ guide: CourseGuide }> }> = [
     {
@@ -447,12 +373,6 @@ const TABS: Array<{ id: TabId; label: string; has: (guide: CourseGuide) => boole
         label: 'Schedule',
         has: guide => Boolean(guide.labs) || hasItems(guide.logsIntro) || hasItems(guide.modules) || hasItems(guide.weeks) || hasItems(guide.liveSessions),
         Panel: ScheduleTab,
-    },
-    {
-        id: 'marks',
-        label: 'Marks and exam',
-        has: guide => hasItems(guide.marks) || Boolean(guide.finalExam) || hasItems(guide.safetyRules),
-        Panel: MarksTab,
     },
 ]
 

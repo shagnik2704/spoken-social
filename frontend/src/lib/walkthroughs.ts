@@ -26,14 +26,14 @@ const WALKTHROUGHS: Record<string, CourseWalkthrough> = {
     [EMPATHY_COURSE_ID]: {
         videoUrl: '/walkthroughs/empathy-growth-mindset.mp4',
         posterUrl: '/walkthroughs/empathy-growth-mindset-poster.svg',
-        durationLabel: '4:38',
+        durationLabel: '4:40',
         summary: 'Weeks, logs and the forum',
         published: true,
     },
     [INTERACTIVE_AI_COURSE_ID]: {
         videoUrl: '/walkthroughs/interactive-ai-tools.mp4',
         posterUrl: '/walkthroughs/interactive-ai-tools-poster.svg',
-        durationLabel: '4:12',
+        durationLabel: '4:13',
         summary: 'Weeks, steps, XP and the forum',
         published: true,
     },
@@ -47,7 +47,7 @@ const WALKTHROUGHS: Record<string, CourseWalkthrough> = {
     [DEEP_LEARNING_COURSE_ID]: {
         videoUrl: '/walkthroughs/deep-learning-frameworks.mp4',
         posterUrl: '/walkthroughs/deep-learning-frameworks-poster.svg',
-        durationLabel: '4:13',
+        durationLabel: '4:14',
         summary: 'Weeks, steps, XP and the forum',
         published: true,
     },
