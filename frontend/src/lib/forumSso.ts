@@ -55,6 +55,7 @@ export async function launchForumWithSso(
 ): Promise<void> {
     const newTab = options.newTab ?? true
     const next = extractForumNext(targetUrl)
+    const returnTo = `${window.location.pathname}${window.location.search}`
     const fallbackUrl = buildDirectForumFallback(targetUrl)
 
     // Open the tab synchronously inside the click gesture to avoid popup blockers.
@@ -64,7 +65,10 @@ export async function launchForumWithSso(
     }
 
     try {
-        const { data } = await api.post<{ redirectUrl: string }>('/api/auth/forum-sso', { next })
+        const { data } = await api.post<{ redirectUrl: string }>('/api/auth/forum-sso', {
+            next,
+            return_to: returnTo,
+        })
         const destination = data.redirectUrl
         if (newTab) {
             if (popup && !popup.closed) {

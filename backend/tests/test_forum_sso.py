@@ -15,6 +15,7 @@ from services.forum_sso import (
     FORUM_SSO_ISSUER,
     FORUM_SSO_TOKEN_TTL_SECONDS,
     sanitize_forum_next,
+    sanitize_social_return_to,
 )
 from services.jwt import create_access_token
 
@@ -39,6 +40,11 @@ def test_sanitize_forum_next():
     assert sanitize_forum_next("javascript:alert(1)") == "/"
     assert sanitize_forum_next("/ok\r\nSet-Cookie: a=b") == "/"
     assert sanitize_forum_next("/ok\\evil") == "/"
+
+    assert sanitize_social_return_to(None) == "/"
+    assert sanitize_social_return_to("/courses/linux?tab=overview") == "/courses/linux?tab=overview"
+    assert sanitize_social_return_to("https://evil.example.com/") == "/"
+    assert sanitize_social_return_to("//evil.example.com/") == "/"
 
 
 async def test_forum_sso_requires_auth(client):
@@ -87,7 +93,10 @@ async def test_forum_sso_mints_valid_handoff_url(client, db, monkeypatch):
     access_token = create_access_token(user_id=str(user.id), effective_role="student")
     res = await client.post(
         "/api/auth/forum-sso",
-        json={"next": "https://forums.spoken-tutorial.org/new-question/?category=Linux"},
+        json={
+            "next": "https://forums.spoken-tutorial.org/new-question/?category=Linux",
+            "return_to": "/courses/linux/tutorials/3/video",
+        },
         headers={"Authorization": f"Bearer {access_token}"},
     )
     assert res.status_code == 200
@@ -113,6 +122,7 @@ async def test_forum_sso_mints_valid_handoff_url(client, db, monkeypatch):
     assert claims["name"] == "Asha Learner"
     assert claims["username"] == "@swayam_learner1"
     assert claims["swayam_sub"] == "swayam-sub-12345"
+    assert claims["return_to"] == "/courses/linux/tutorials/3/video"
     assert claims["jti"]
     assert claims["exp"] - claims["iat"] == FORUM_SSO_TOKEN_TTL_SECONDS
 
@@ -141,12 +151,23 @@ async def test_forum_sso_sanitizes_unsafe_next_and_blocks_impersonation(client, 
     student_token = create_access_token(user_id=str(student.id), effective_role="student")
     res = await client.post(
         "/api/auth/forum-sso",
-        json={"next": "https://evil.example.com/steal"},
+        json={
+            "next": "https://evil.example.com/steal",
+            "return_to": "https://evil.example.com/bounce",
+        },
         headers={"Authorization": f"Bearer {student_token}"},
     )
     assert res.status_code == 200
     qs = parse_qs(urlparse(res.json()["redirectUrl"]).query)
     assert qs["next"] == ["/"]
+    claims = jwt.decode(
+        qs["token"][0],
+        secret,
+        algorithms=[FORUM_SSO_ALGORITHM],
+        audience=FORUM_SSO_AUDIENCE,
+        issuer=FORUM_SSO_ISSUER,
+    )
+    assert claims["return_to"] == "/"
 
     imp_token = create_access_token(
         user_id=str(admin.id),

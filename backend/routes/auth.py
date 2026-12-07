@@ -360,6 +360,7 @@ async def get_session(user: User = Depends(get_current_user), db: AsyncSession =
 
 class ForumSSORequest(BaseModel):
     next: str | None = None
+    return_to: str | None = None
 
 
 class ForumSSOResponse(BaseModel):
@@ -379,7 +380,11 @@ async def create_forum_sso_handoff(
         )
 
     try:
-        redirect_url = build_forum_sso_redirect_url(user, next_path=body.next)
+        redirect_url = build_forum_sso_redirect_url(
+            user,
+            next_path=body.next,
+            return_to=body.return_to,
+        )
     except ValueError as exc:
         logger.error("Forum SSO configuration error: %s", exc)
         raise HTTPException(
