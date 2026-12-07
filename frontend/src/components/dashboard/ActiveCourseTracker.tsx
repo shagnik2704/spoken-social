@@ -14,6 +14,7 @@ import { CelebrationModal, type CelebrationType } from './CelebrationModal'
 import { FeedbackModal } from './FeedbackModal'
 import { useUserStore } from '@/store/userStore'
 import type { RadioValue, Tutorial, TutorialField, ForumPost } from '@/types'
+import { handleForumLinkClick } from '@/lib/forumSso'
 
 // ===== POINTS =====
 
@@ -151,6 +152,7 @@ function ForumPostCard({ post, label, points }: { post: ForumPost; label: string
                         href={post.forumUrl}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={handleForumLinkClick(post.forumUrl, { newTab: true })}
                         className="text-[10px] text-primary/70 hover:text-primary flex items-center gap-0.5 transition-colors"
                     >
                         View on forum
@@ -261,6 +263,7 @@ function ForumActivitySection({
                         href={forumDeepLink}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={handleForumLinkClick(forumDeepLink, { newTab: true })}
                         className="text-[10px] text-primary/60 hover:text-primary flex items-center gap-1 transition-colors"
                     >
                         Visit forum to earn more XP
@@ -371,6 +374,10 @@ function TutorialCard({ tutorial, courseTitle, onRadioChange, forumPosts, forumC
                                                     href={forumCategory ? `https://forums.spoken-tutorial.org/filter/${forumCategory.replace(/ /g, '-')}/` : 'https://forums.spoken-tutorial.org/'}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
+                                                    onClick={handleForumLinkClick(
+                                                        forumCategory ? `https://forums.spoken-tutorial.org/filter/${forumCategory.replace(/ /g, '-')}/` : 'https://forums.spoken-tutorial.org/',
+                                                        { newTab: true },
+                                                    )}
                                                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary/10 text-primary text-xs font-medium hover:bg-primary/20 transition-colors"
                                                 >
                                                     Go to Forum: {forumCategory || courseTitle}
@@ -498,6 +505,10 @@ function TutorialCard({ tutorial, courseTitle, onRadioChange, forumPosts, forumC
                                         href={forumCategory ? `https://forums.spoken-tutorial.org/filter/${forumCategory.replace(/ /g, '-')}/` : 'https://forums.spoken-tutorial.org/'}
                                         target="_blank"
                                         rel="noopener noreferrer"
+                                        onClick={handleForumLinkClick(
+                                            forumCategory ? `https://forums.spoken-tutorial.org/filter/${forumCategory.replace(/ /g, '-')}/` : 'https://forums.spoken-tutorial.org/',
+                                            { newTab: true },
+                                        )}
                                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary/10 text-primary text-xs font-medium hover:bg-primary/20 transition-colors"
                                     >
                                         Go to Forum: {forumCategory || courseTitle}

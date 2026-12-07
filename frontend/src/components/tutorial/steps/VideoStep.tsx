@@ -1,6 +1,7 @@
 import { ArrowRight, CheckCircle2, ExternalLink, Loader2, MessageSquarePlus, PlayCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { getForumAskUrl, isDone, withXp } from '@/lib/learnerPack'
+import { handleForumLinkClick } from '@/lib/forumSso'
 import type { TutorialStepProps } from '../types'
 
 const SPOKEN_TUTORIAL_URL = 'https://spoken-tutorial.org'
@@ -115,6 +116,7 @@ export const VideoStep: React.FC<TutorialStepProps> = ({ detail, workspace, nav 
                         href={askForumUrl}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={handleForumLinkClick(askForumUrl, { newTab: true })}
                         className="hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground hover:text-primary transition-colors font-medium cursor-pointer"
                     >
                         <MessageSquarePlus className="size-3.5 text-primary" />

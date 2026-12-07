@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { buildMaterials, getGuideVideos } from '@/lib/learnerPack'
+import { handleForumLinkClick } from '@/lib/forumSso'
 import type { CourseMaterialUrls } from '@/types'
 
 interface TutorialResourcesProps {
@@ -28,6 +29,7 @@ interface ResourceLink {
     description: string
     url: string
     isDownload: boolean
+    isForum?: boolean
     xp?: number
 }
 
@@ -64,6 +66,7 @@ const buildSections = ({ courseId, urls, askForumUrl, browseForumUrl, forumXp }:
             description: 'Pre-filled for this tutorial',
             url: askForumUrl,
             isDownload: false,
+            isForum: true,
             xp: forumXp?.ask,
         })
     }
@@ -75,6 +78,7 @@ const buildSections = ({ courseId, urls, askForumUrl, browseForumUrl, forumXp }:
             description: "Answer a peer's question",
             url: browseForumUrl,
             isDownload: false,
+            isForum: true,
             xp: forumXp?.answer,
         })
     }
@@ -84,8 +88,20 @@ const buildSections = ({ courseId, urls, askForumUrl, browseForumUrl, forumXp }:
     ].filter(section => section.links.length > 0)
 }
 
-const linkProps = (link: ResourceLink): React.AnchorHTMLAttributes<HTMLAnchorElement> =>
-    link.isDownload ? { href: link.url, download: true } : { href: link.url, target: '_blank', rel: 'noopener noreferrer' }
+const linkProps = (link: ResourceLink): React.AnchorHTMLAttributes<HTMLAnchorElement> => {
+    if (link.isDownload) {
+        return { href: link.url, download: true }
+    }
+    if (link.isForum) {
+        return {
+            href: link.url,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            onClick: handleForumLinkClick(link.url, { newTab: true }),
+        }
+    }
+    return { href: link.url, target: '_blank', rel: 'noopener noreferrer' }
+}
 
 const LinkText: React.FC<{ link: ResourceLink }> = ({ link }) => (
     <span className="flex-1 min-w-0">

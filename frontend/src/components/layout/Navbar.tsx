@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { isLessonPath } from '@/lib/learnerPack'
+import { FORUMS_ORIGIN, handleForumLinkClick } from '@/lib/forumSso'
 import { useUserStore } from '@/store/userStore'
 import { useTheme } from '@/hooks/useTheme'
 import {
@@ -19,6 +20,8 @@ import {
     Library,
     BookOpen,
     ChevronLeft,
+    ExternalLink,
+    type LucideIcon,
 } from 'lucide-react'
 import { cn, initials } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -40,11 +43,20 @@ import {
 import { useAuthStore } from '@/store/authStore'
 import { CourseBatchSelector } from './CourseBatchSelector'
 
+interface NavItem {
+    icon: LucideIcon
+    label: string
+    path: string
+    roles: string[]
+    externalForum?: boolean
+}
+
 // Most important first: the phone bar shows them left to right.
-const navItems = [
+const navItems: NavItem[] = [
     { icon: LayoutDashboard, label: 'Dashboard', path: '/dashboard', roles: ['student'] },
     { icon: Library, label: 'My courses', path: '/landing', roles: ['student', 'coordinator', 'admin'] },
     { icon: Trophy, label: 'Leaderboard', path: '/leaderboard', roles: ['student'] },
+    { icon: MessageSquare, label: 'Forums', path: FORUMS_ORIGIN, roles: ['student', 'coordinator', 'admin'], externalForum: true },
     { icon: Users, label: 'My Learners', path: '/coordinator', roles: ['coordinator'] },
     { icon: Shield, label: 'Admin Panel', path: '/admin', roles: ['admin'] },
     { icon: User, label: 'Profile', path: '/profile', roles: ['student', 'coordinator', 'admin'] },
@@ -256,18 +268,15 @@ export function DesktopSidebar() {
                             .filter(item => item.roles.includes(user?.role || 'student'))
                             .filter(item => !(hasSingleCourseOnly && item.label === 'My courses'))
                             .map((item) => {
-                                const isActive = isNavItemActive(item.path, location.pathname)
-
-                                const navLink = (
-                                    <Link
-                                        to={item.path}
-                                        className={cn(
-                                            "flex items-center h-10 w-full rounded-xl text-sm font-medium transition-colors duration-200 group/item overflow-hidden px-3.5 gap-3",
-                                            isActive
-                                                ? "bg-primary/15 text-primary font-semibold shadow-2xs"
-                                                : "text-muted-foreground hover:bg-accent hover:text-foreground"
-                                        )}
-                                    >
+                                const isActive = !item.externalForum && isNavItemActive(item.path, location.pathname)
+                                const linkClassName = cn(
+                                    "flex items-center h-10 w-full rounded-xl text-sm font-medium transition-colors duration-200 group/item overflow-hidden px-3.5 gap-3",
+                                    isActive
+                                        ? "bg-primary/15 text-primary font-semibold shadow-2xs"
+                                        : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                                )
+                                const linkInner = (
+                                    <>
                                         <div className="size-5 shrink-0 flex items-center justify-center">
                                             <item.icon className={cn("size-5 shrink-0 transition-transform group-hover/item:scale-110", isActive ? "text-primary" : "")} />
                                         </div>
@@ -283,7 +292,24 @@ export function DesktopSidebar() {
                                             {isActive && (
                                                 <div className="ml-auto size-1.5 rounded-full bg-primary shrink-0 mr-0.5" />
                                             )}
+                                            {item.externalForum && (
+                                                <ExternalLink className="ml-auto size-3.5 opacity-60 shrink-0 mr-0.5" />
+                                            )}
                                         </div>
+                                    </>
+                                )
+
+                                const navLink = item.externalForum ? (
+                                    <a
+                                        href={item.path}
+                                        onClick={handleForumLinkClick('/', { newTab: false })}
+                                        className={linkClassName}
+                                    >
+                                        {linkInner}
+                                    </a>
+                                ) : (
+                                    <Link to={item.path} className={linkClassName}>
+                                        {linkInner}
                                     </Link>
                                 )
 
@@ -361,23 +387,42 @@ export function MobileBottomNav() {
                     .filter(item => item.roles.includes(user?.role || 'student'))
                     .filter(item => !(hasSingleCourseOnly && item.label === 'My courses'))
                     .map((item) => {
-                        const isActive = isNavItemActive(item.path, location.pathname)
-
-                        return (
-                            <Link
-                                key={item.label}
-                                to={item.path}
-                                className={`flex flex-1 min-w-0 min-h-11 flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-lg transition-colors duration-200 ease-in-out
+                        const isActive = !item.externalForum && isNavItemActive(item.path, location.pathname)
+                        const mobileClassName = `flex flex-1 min-w-0 min-h-11 flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-lg transition-colors duration-200 ease-in-out
                                 ${isActive
                                         ? 'text-primary'
                                         : 'text-muted-foreground hover:text-foreground'
-                                    }`}
-                            >
+                                    }`
+                        const mobileInner = (
+                            <>
                                 <item.icon className="h-5 w-5" />
                                 <span className="max-w-full truncate text-[10px] font-medium">{item.label}</span>
                                 {isActive && (
                                     <div className="h-0.5 w-4 rounded-full bg-primary mt-0" />
                                 )}
+                            </>
+                        )
+
+                        if (item.externalForum) {
+                            return (
+                                <a
+                                    key={item.label}
+                                    href={item.path}
+                                    onClick={handleForumLinkClick('/', { newTab: false })}
+                                    className={mobileClassName}
+                                >
+                                    {mobileInner}
+                                </a>
+                            )
+                        }
+
+                        return (
+                            <Link
+                                key={item.label}
+                                to={item.path}
+                                className={mobileClassName}
+                            >
+                                {mobileInner}
                             </Link>
                         )
                     })}

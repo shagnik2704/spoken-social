@@ -28,6 +28,7 @@ import {
     type XpFlag,
     type XpFlags,
 } from '@/lib/learnerPack'
+import { handleForumLinkClick } from '@/lib/forumSso'
 import { useLearnerPackStore } from '@/store/learnerPackStore'
 import type { LearnerPackOverview, LearnerPackOverviewTutorial } from '@/types'
 import { AssignmentStep } from './steps/AssignmentStep'
@@ -263,7 +264,12 @@ const TutorialWorkspaceView: React.FC<TutorialWorkspaceViewProps> = ({ overview,
                             size="sm"
                             className="min-h-11 lg:min-h-9 gap-1.5 px-3 border-primary/30 hover:bg-primary/10 text-primary font-semibold text-xs cursor-pointer transition-all duration-200"
                         >
-                            <a href={askForumUrl} target="_blank" rel="noopener noreferrer">
+                            <a
+                                href={askForumUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={handleForumLinkClick(askForumUrl, { newTab: true })}
+                            >
                                 <MessageSquarePlus className="size-3.5" />
                                 <span className="hidden md:inline">Have doubts? Ask on forum</span>
                                 <span className="md:hidden">Ask on forum</span>

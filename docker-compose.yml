@@ -30,6 +30,8 @@ services:
       SWAYAM_REDIRECT_URI: ${SWAYAM_REDIRECT_URI:-}
       SWAYAM_M2M_CLIENT_ID: ${SWAYAM_M2M_CLIENT_ID:-}
       SWAYAM_M2M_CLIENT_SECRET: ${SWAYAM_M2M_CLIENT_SECRET:-}
+      FORUM_SSO_SECRET: ${FORUM_SSO_SECRET:-}
+      FORUMS_BASE_URL: ${FORUMS_BASE_URL:-https://forums.spoken-tutorial.org}
     ports:
       - "127.0.0.1:${BACKEND_HOST_PORT:-8000}:8000"
     depends_on:

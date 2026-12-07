@@ -7,8 +7,11 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 from services.auth import verify_credentials
 from services.jwt import create_access_token
+from services.forum_sso import build_forum_sso_redirect_url
 from database import get_db
+from dependencies import get_current_user
 from models.activity import Activity
+from models.user import User
 import logging
 
 logger = logging.getLogger("spoken_social.auth")
@@ -185,8 +188,7 @@ async def sso_exchange(body: SSOExchangeRequest, request: Request, db: AsyncSess
 
 # ----- Impersonation Endpoints -----
 
-from dependencies import get_current_user
-from models import User, College
+from models import College
 from services.auth import get_or_create_test_student, get_or_create_test_coordinator
 from sqlalchemy import select
 
@@ -354,3 +356,35 @@ async def get_session(user: User = Depends(get_current_user), db: AsyncSession =
         } if user.is_impersonating else None,
         "target_college_id": user.target_college_id
     }
+
+
+class ForumSSORequest(BaseModel):
+    next: str | None = None
+
+
+class ForumSSOResponse(BaseModel):
+    redirectUrl: str
+
+
+@router.post("/forum-sso", response_model=ForumSSOResponse)
+async def create_forum_sso_handoff(
+    body: ForumSSORequest,
+    user: User = Depends(get_current_user),
+):
+    """Issue a short-lived signed JWT handoff URL to auto-log the user into Forums."""
+    if getattr(user, "is_impersonating", False):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Forum SSO is disabled while impersonating another user",
+        )
+
+    try:
+        redirect_url = build_forum_sso_redirect_url(user, next_path=body.next)
+    except ValueError as exc:
+        logger.error("Forum SSO configuration error: %s", exc)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Forum SSO is not configured on server",
+        )
+
+    return ForumSSOResponse(redirectUrl=redirect_url)
