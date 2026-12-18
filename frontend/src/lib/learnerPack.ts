@@ -554,9 +554,9 @@ const GUIDE_VIDEOS: GuideVideo[] = [
         label: 'Have doubts?',
         title: 'Spoken Tutorial Forums',
         description: 'How to use the forum',
-        durationLabel: '12:48',
-        url: 'https://spoken-tutorial.org/watch/Spoken+Tutorial+Technology/Spoken+Tutorial+Forums/English/',
-        thumbnailUrl: 'https://spoken-tutorial.org/media/videos/32/1450/Spoken-Tutorial-Forums-Big.png',
+        durationLabel: '1:56',
+        url: '/walkthroughs/forum-guide.mp4',
+        thumbnailUrl: '/walkthroughs/forum-guide-poster.svg',
     },
 ]
 
