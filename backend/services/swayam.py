@@ -13,7 +13,7 @@ from jose import jwt, JWTError
 from sqlalchemy import select, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from models.user import User
-from models.course import Course, UserCourse
+from models.course import ENROLMENT_TERMINATED, Course, UserCourse
 from models.batch import Batch
 from models.tutorial import Tutorial, UserTutorial
 from models.swayam import SwayamOIDCState
@@ -290,6 +290,8 @@ async def get_or_create_swayam_student(
         if batch and (not uc.batch_id or (enrollment_id and uc.swayam_enrollment_id != enrollment_id)):
             uc.batch_id = batch.id
         if enrollment_id:
+            if uc.status == ENROLMENT_TERMINATED and uc.swayam_enrollment_id != enrollment_id:
+                uc.status = _reopened_status(uc)
             uc.swayam_enrollment_id = enrollment_id
         elif not uc.swayam_enrollment_id and swayam_sub and SWAYAM_M2M_CLIENT_ID and SWAYAM_M2M_CLIENT_SECRET:
             try:
@@ -308,6 +310,12 @@ async def get_or_create_swayam_student(
     await db.commit()
     await db.refresh(user)
     return user
+
+
+def _reopened_status(uc: UserCourse, remote_status: str | None = None) -> str:
+    if remote_status == "COMPLETED" or (uc.progress_percent or 0) >= 100:
+        return "completed"
+    return "in_progress" if (uc.progress_percent or 0) > 0 else "not_started"
 
 
 async def _bg_push_swayam_progress(enrollment_id: str, percent: int) -> None:
@@ -376,7 +384,7 @@ async def sync_course_progress_and_swayam(
     )
     uc = uc_res.scalars().first()
 
-    if uc:
+    if uc and uc.status != ENROLMENT_TERMINATED:
         current_percent = int(uc.progress_percent or 0)
         # Monotonic update: only increase progress percentage
         if new_percent > current_percent or (new_percent == 100 and uc.status != "completed"):
@@ -619,6 +627,8 @@ async def reconcile_swayam_progress(db: AsyncSession) -> dict:
     checked = 0
     pushed = 0
     completed = 0
+    terminated = 0
+    reopened = 0
 
     for uc in local_courses:
         eid = uc.swayam_enrollment_id
@@ -628,7 +638,15 @@ async def reconcile_swayam_progress(db: AsyncSession) -> dict:
         checked += 1
 
         remote_status = remote.get("status")
-        if remote_status in ("COMPLETED", "TERMINATED"):
+        if remote_status == "TERMINATED":
+            if uc.status != ENROLMENT_TERMINATED:
+                uc.status = ENROLMENT_TERMINATED
+                terminated += 1
+            continue
+        if uc.status == ENROLMENT_TERMINATED:
+            uc.status = _reopened_status(uc, remote_status)
+            reopened += 1
+        if remote_status == "COMPLETED":
             continue
 
         # Refresh local percent from tutorial completions without firing blind background tasks
@@ -644,5 +662,12 @@ async def reconcile_swayam_progress(db: AsyncSession) -> dict:
                 completed += 1
 
     await db.commit()
-    return {"remote_count": len(remote_rows), "checked": checked, "pushed": pushed, "completed": completed}
+    return {
+        "remote_count": len(remote_rows),
+        "checked": checked,
+        "pushed": pushed,
+        "completed": completed,
+        "terminated": terminated,
+        "reopened": reopened,
+    }
 

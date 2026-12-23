@@ -41,6 +41,7 @@ from models.learner_pack import (
 )
 from models.xp_event import XPEvent
 from services.xp import XP_MAP, recompute_tutorial_xp, recalc_level
+from services.access import ensure_course_access
 from services.swayam import sync_course_progress_and_swayam
 
 router = APIRouter(prefix="/api/learner-pack", tags=["learner_pack"])
@@ -114,6 +115,7 @@ def normalize_quiz_options(raw_options) -> list[dict]:
 # ------------------------------------------------------------
 
 async def _get_or_create_user_tutorial(db: AsyncSession, user_id: uuid.UUID, tutorial_id: uuid.UUID) -> UserTutorial:
+    await ensure_course_access(db, user_id, await db.scalar(select(Tutorial.course_id).filter_by(id=tutorial_id)))
     result = await db.execute(
         select(UserTutorial)
         .options(selectinload(UserTutorial.tutorial))
@@ -201,6 +203,7 @@ async def get_course_overview(
     Returns high-level structure of a Learner Pack course grouped by week,
     including completion status, reflection status, and quiz scores.
     """
+    await ensure_course_access(db, user.id, course_id)
     # 1. Fetch course
     c_res = await db.execute(select(Course).filter_by(id=course_id))
     course = c_res.scalars().first()
@@ -322,6 +325,7 @@ async def get_tutorial_content(
     tutorial = t_res.scalars().first()
     if not tutorial:
         raise HTTPException(status_code=404, detail="Tutorial not found")
+    await ensure_course_access(db, user.id, tutorial.course_id)
 
     # Fetch learner pack content
     c_res = await db.execute(select(TutorialContent).filter_by(tutorial_id=tut_uuid))
@@ -1085,6 +1089,7 @@ async def get_habit_logs(
     db: AsyncSession = Depends(get_db)
 ):
     """Dated check-ins and end-of-log reflections for each log in the course."""
+    await ensure_course_access(db, user.id, course_id)
     res = await db.execute(
         select(UserHabitLogCheckin)
         .filter_by(user_id=user.id, course_id=course_id)
@@ -1111,6 +1116,7 @@ async def record_habit_checkin(
     db: AsyncSession = Depends(get_db)
 ):
     """Records the day a learner wrote in a log. Each day of a log needs its own date."""
+    await ensure_course_access(db, user.id, body.course_id)
     course_logs = await _course_logs(db, body.course_id)
     if body.log_type not in (course_logs or DEFAULT_LOG_TYPES):
         raise HTTPException(status_code=400, detail="This course has no such log.")
@@ -1153,6 +1159,7 @@ async def submit_habit_reflection(
     db: AsyncSession = Depends(get_db)
 ):
     """Saves (or replaces) the end-of-log reflection for one log."""
+    await ensure_course_access(db, user.id, body.course_id)
     log = (await _course_logs(db, body.course_id)).get(body.log_type)
     if not log or not log.get("reflection"):
         raise HTTPException(status_code=400, detail="This log has no reflection.")
@@ -1295,6 +1302,7 @@ async def get_assessment(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
+    await ensure_course_access(db, user.id, course_id)
     assessment = await _load_assessment(db, course_id, key)
     s_res = await db.execute(select(UserAssessmentSubmission).filter_by(user_id=user.id, assessment_id=assessment.id))
     return _assessment_detail(assessment, s_res.scalars().first())
@@ -1312,6 +1320,7 @@ async def submit_assessment(
 ):
     """Saves (or replaces) a student's lab or capstone submission. Keeps a previously uploaded file
     when no new file is sent. Rejects anything containing a Gemini API key."""
+    await ensure_course_access(db, user.id, course_id)
     assessment = await _load_assessment(db, course_id, key)
     s_res = await db.execute(select(UserAssessmentSubmission).filter_by(user_id=user.id, assessment_id=assessment.id))
     submission = s_res.scalars().first()

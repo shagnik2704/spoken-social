@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Download, ExternalLink, MessageSquarePlus, Zap } from 'lucide-react'
 import { CelebrationModal } from '@/components/dashboard/CelebrationModal'
+import { CourseAccessEnded } from '@/components/dashboard/CourseAccessEnded'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSyncActiveCourse } from '@/hooks/useSyncActiveCourse'
@@ -30,6 +31,7 @@ import {
 } from '@/lib/learnerPack'
 import { handleForumLinkClick } from '@/lib/forumSso'
 import { useLearnerPackStore } from '@/store/learnerPackStore'
+import { useUserStore } from '@/store/userStore'
 import type { LearnerPackOverview, LearnerPackOverviewTutorial } from '@/types'
 import { AssignmentStep } from './steps/AssignmentStep'
 import { CreativeAiPracticeStep } from './steps/CreativeAiPracticeStep'
@@ -439,9 +441,11 @@ const TutorialPage: React.FC = () => {
     const overview = useLearnerPackStore(state => (state.overviewCourseId === courseId ? state.overview : null))
     const fetchOverview = useLearnerPackStore(state => state.fetchOverview)
     const [failedCourseId, setFailedCourseId] = useState<string | null>(null)
+    const enrolment = useUserStore(state => state.courses.find(course => course.id === courseId))
+    const hasAccessEnded = enrolment?.status === 'terminated'
 
     useEffect(() => {
-        if (!courseId) return
+        if (!courseId || hasAccessEnded) return
         let isCancelled = false
         void fetchOverview(courseId).then((ok) => {
             if (!ok && !isCancelled) setFailedCourseId(courseId)
@@ -449,7 +453,15 @@ const TutorialPage: React.FC = () => {
         return () => {
             isCancelled = true
         }
-    }, [courseId, fetchOverview])
+    }, [courseId, fetchOverview, hasAccessEnded])
+
+    if (hasAccessEnded) {
+        return (
+            <div className="max-w-3xl mx-auto py-2 sm:py-6">
+                <CourseAccessEnded courseId={courseId} courseTitle={enrolment.title} />
+            </div>
+        )
+    }
 
     if (!overview) {
         return failedCourseId === courseId ? (

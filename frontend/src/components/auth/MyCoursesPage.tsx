@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueries } from '@tanstack/react-query'
-import { ArrowRight, BookOpen, CheckCircle2, Repeat } from 'lucide-react'
+import { ArrowRight, BookOpen, CheckCircle2, Lock, Repeat } from 'lucide-react'
 import api from '@/lib/axios'
 import { getNextStep, isTutorialCompleted } from '@/lib/learnerPack'
 import { cn } from '@/lib/utils'
@@ -23,8 +23,11 @@ interface Batch {
 interface Course {
     id: string
     title: string
+    status?: string
     batches: Batch[]
 }
+
+const hasAccessEnded = (course: Course): boolean => course.status === 'terminated'
 
 interface CourseProgress {
     completed: number
@@ -40,7 +43,7 @@ const mergeEnrollments = (rows: Course[]): Course[] => {
         if (existing) {
             existing.batches.push(...batches.filter(batch => !existing.batches.some(b => b.id === batch.id)))
         } else {
-            byId.set(row.id, { id: row.id, title: row.title, batches: [...batches] })
+            byId.set(row.id, { id: row.id, title: row.title, status: row.status, batches: [...batches] })
         }
     }
     return [...byId.values()]
@@ -102,6 +105,26 @@ interface CourseCardProps {
     isLastOpened: boolean
     onOpen: (course: Course, batch: Batch | null) => void
 }
+
+const AccessEndedCard: React.FC<{ course: Course }> = ({ course }) => (
+    <article className="relative flex flex-col gap-4 p-5 rounded-2xl border border-dashed border-border bg-muted/30">
+        <div className="flex items-start gap-3.5">
+            <span className="size-11 shrink-0 rounded-xl bg-muted text-muted-foreground flex items-center justify-center">
+                <CourseIcon title={course.title} className="size-5" />
+            </span>
+            <div className="flex-1 min-w-0 space-y-1">
+                <span className="inline-flex items-center gap-1 h-5 px-2 rounded-full bg-muted text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <Lock className="size-3" aria-hidden="true" />
+                    Access ended
+                </span>
+                <h2 className="text-base sm:text-lg font-bold leading-snug tracking-tight text-muted-foreground">{course.title}</h2>
+            </div>
+        </div>
+        <p className="text-sm leading-6 text-muted-foreground">
+            Your SWAYAM Plus enrolment for this course has ended. Your progress is saved if you enrol again.
+        </p>
+    </article>
+)
 
 const CourseCard: React.FC<CourseCardProps> = ({ course, progress, isLoadingProgress, isLastOpened, onOpen }) => {
     const [batchId, setBatchId] = useState<string | null>(defaultBatch(course)?.id ?? null)
@@ -237,7 +260,7 @@ export function MyCoursesPage() {
             .then(res => {
                 if (isCancelled) return
                 const fetched = mergeEnrollments(res.data || [])
-                if (fetched.length === 1 && fetched[0].batches.length <= 1) {
+                if (fetched.length === 1 && fetched[0].batches.length <= 1 && !hasAccessEnded(fetched[0])) {
                     enterDashboard(fetched[0], fetched[0].batches[0] ?? null, true)
                     return
                 }
@@ -252,7 +275,7 @@ export function MyCoursesPage() {
     }, [user, activeProgrammeId, enterDashboard])
 
     const progressQueries = useQueries({
-        queries: (isStudent ? courses ?? [] : []).map(course => ({
+        queries: (isStudent ? courses ?? [] : []).filter(course => !hasAccessEnded(course)).map(course => ({
             queryKey: ['learner-pack-overview', course.id],
             queryFn: async () => (await api.get<LearnerPackOverview>(`/api/learner-pack/course/${course.id}/overview`)).data,
             staleTime: 0,
@@ -260,6 +283,7 @@ export function MyCoursesPage() {
         })),
     })
 
+    const openCourses = (courses ?? []).filter(course => !hasAccessEnded(course))
     const sortedCourses = [...(courses ?? [])].sort((a, b) => Number(b.id === activeCourseId) - Number(a.id === activeCourseId))
 
     return (
@@ -309,7 +333,8 @@ export function MyCoursesPage() {
             ) : (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {sortedCourses.map(course => {
-                        const query = isStudent ? progressQueries[courses.indexOf(course)] : undefined
+                        if (hasAccessEnded(course)) return <AccessEndedCard key={course.id} course={course} />
+                        const query = isStudent ? progressQueries[openCourses.indexOf(course)] : undefined
                         return (
                             <CourseCard
                                 key={course.id}

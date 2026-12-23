@@ -11,6 +11,7 @@ import { Progress } from '@/components/ui/progress'
 import { Badge } from '@/components/ui/badge'
 import { ActiveCourseTracker } from './ActiveCourseTracker'
 import { LearnerPackTracker } from './LearnerPackTracker'
+import { CourseAccessEnded } from './CourseAccessEnded'
 import { CourseWalkthrough } from './CourseWalkthrough'
 import { CourseUnderDevelopment, KNOWN_SWAYAM_COURSES } from './CourseUnderDevelopment'
 import { useSyncActiveCourse } from '@/hooks/useSyncActiveCourse'
@@ -368,6 +369,15 @@ export default function Dashboard() {
     }
 
     if (!user || user.role !== 'student') return null
+
+    if (activeCourse?.status === 'terminated') {
+        return (
+            <div className="max-w-3xl mx-auto space-y-6">
+                <GreetingHeader />
+                <CourseAccessEnded courseId={activeCourse.id} courseTitle={activeCourse.title} />
+            </div>
+        )
+    }
 
     return (
         <div className="max-w-3xl mx-auto space-y-6">
