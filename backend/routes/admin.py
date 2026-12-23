@@ -26,6 +26,7 @@ from dashboard_common import (
 )
 from database import get_db
 from demo_data import get_mock_comparison_data, generate_deterministic_mock_metrics
+from services.access import enrolment_open
 from services.feedback_summary import build_feedback_summary
 from models import User, College, UserTutorial, Tutorial, UserCourse, Programme, Course, Batch, ProgrammeCourse
 from models.feedback import TutorialFeedback
@@ -111,6 +112,7 @@ def _platform_student_subquery(
         User.role == "student",
         User.is_test_account != True,
         UserCourse.course_id == course_id,
+        enrolment_open,
     )
     if batch_id:
         query = query.filter(UserCourse.batch_id == batch_id)
@@ -169,7 +171,8 @@ async def get_platform_summary(
         .filter(
             User.role == "student",
             User.is_test_account != True,
-            UserCourse.course_id == course_id
+            UserCourse.course_id == course_id,
+            enrolment_open,
         )
     )
     if batch_id:
@@ -242,6 +245,7 @@ async def get_platform_summary(
             User.role == "student",
             User.is_test_account != True,
             UserCourse.course_id == course_id,
+            enrolment_open,
         )
     )
     if batch_id:
@@ -344,7 +348,8 @@ async def get_minitask_analysis(
             User.is_test_account != True,
             UserTutorial.minitask_opted == True,
             Tutorial.course_id == course_id,
-            UserCourse.course_id == course_id
+            UserCourse.course_id == course_id,
+            enrolment_open,
         )
     )
 
@@ -458,6 +463,7 @@ async def export_minitask_students(
             UserTutorial.minitask_opted == True,
             Tutorial.course_id == course_id,
             UserCourse.course_id == course_id,
+            enrolment_open,
         )
     )
     if batch_id:
@@ -612,7 +618,8 @@ async def get_college_daily_xp(
             .filter(
                 User.role == "student",
                 User.is_test_account != True,
-                UserCourse.course_id == course_id
+                UserCourse.course_id == course_id,
+                enrolment_open,
             )
             .group_by(College.id, College.name)
             .order_by(func.count(User.id).desc())
@@ -655,6 +662,7 @@ async def get_college_daily_xp(
             User.role == "student",
             User.is_test_account != True,
             UserCourse.course_id == course_id,
+            enrolment_open,
             # Course-scope the POINTS too (not just the students): only sum XP earned in
             # this course. Events pre-dating course tagging are NULL and excluded.
             XPEvent.course_id == course_id,
@@ -675,6 +683,7 @@ async def get_college_daily_xp(
             User.role == "student",
             User.is_test_account != True,
             UserCourse.course_id == course_id,
+            enrolment_open,
             User.college_id.in_([c.id for c in colleges]),
         )
         .group_by(User.college_id)
@@ -1020,6 +1029,7 @@ async def get_comparison_metrics(
             .outerjoin(Tutorial, (Tutorial.id == UserTutorial.tutorial_id) & (Tutorial.course_id == Batch.course_id))
             .filter(
                 UserCourse.batch_id.in_(relevant_batch_ids),
+                enrolment_open,
                 User.role == "student",
                 User.is_test_account != True,
             )

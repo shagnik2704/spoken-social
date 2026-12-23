@@ -51,6 +51,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from config import APP_TIMEZONE
 from models.tutorial import Tutorial, UserTutorial
+from services.access import has_open_enrolment
 from models.user import User
 from models.xp_event import XPEvent
 
@@ -129,7 +130,11 @@ def _window_xp(start: datetime, course_id: str | None):
 
 def _board(scope: Scope, scope_id: str | None, start: datetime | None):
     """The score column, the table it comes from, and the population filters."""
-    filters = [User.role == "student", User.is_test_account.isnot(True)]
+    filters = [
+        User.role == "student",
+        User.is_test_account.isnot(True),
+        has_open_enrolment(scope_id if scope is Scope.COURSE else None),
+    ]
 
     if start is not None:
         source = _window_xp(start, scope_id if scope is Scope.COURSE else None)

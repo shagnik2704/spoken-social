@@ -35,7 +35,7 @@ export interface User {
 
 // ----- Courses -----
 
-export type CourseStatus = 'in_progress' | 'completed' | 'not_started'
+export type CourseStatus = 'in_progress' | 'completed' | 'not_started' | 'terminated'
 
 export interface Course {
     id: string

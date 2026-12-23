@@ -26,6 +26,7 @@ from database import get_db
 from cache import get_cached, set_cached
 from models import User, College, UserCourse, UserTutorial, Tutorial
 from dependencies import require_coordinator, require_college_access
+from services.access import enrolment_open
 from services.feedback_summary import build_feedback_summary
 
 router = APIRouter(prefix="/api/coordinator", tags=["coordinator"])
@@ -79,6 +80,7 @@ async def _fetch_summary_stats(
             User.role == "student",
             User.is_test_account != True,
             UserCourse.course_id == course_id,
+            enrolment_open,
             User.college_id.isnot(None),
         )
         .group_by(User.id, User.college_id)
@@ -157,6 +159,7 @@ async def _build_college_summary(
                 User.role == "student",
                 User.is_test_account != True,
                 UserCourse.course_id == course_id,
+                enrolment_open,
             )
         )
         if batch_id:
@@ -241,7 +244,7 @@ async def _get_student_rows(
         User.role == "student",
         User.is_test_account != True
     )
-    stu_id_query = stu_id_query.join(UserCourse, UserCourse.user_id == User.id).filter(UserCourse.course_id == course_id)
+    stu_id_query = stu_id_query.join(UserCourse, UserCourse.user_id == User.id).filter(UserCourse.course_id == course_id, enrolment_open)
     if batch_id:
         stu_id_query = stu_id_query.filter(UserCourse.batch_id == batch_id)
         
@@ -575,7 +578,7 @@ async def get_college_analytics(
         User.role == "student",
         User.is_test_account != True
     )
-    stu_query = stu_query.join(UserCourse, UserCourse.user_id == User.id).filter(UserCourse.course_id == course_id)
+    stu_query = stu_query.join(UserCourse, UserCourse.user_id == User.id).filter(UserCourse.course_id == course_id, enrolment_open)
     if batch_id:
         stu_query = stu_query.filter(UserCourse.batch_id == batch_id)
 

@@ -4,6 +4,8 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID as PG_UUID
 from database import Base
 from datetime import datetime, timezone
 
+ENROLMENT_TERMINATED = "terminated"
+
 
 class Course(Base):
     __tablename__ = "courses"
