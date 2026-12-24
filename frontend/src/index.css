@@ -341,6 +341,18 @@
   }
 }
 
+@keyframes echo-float {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
 /* ======================================
    Recharts — Theme-aware text colors
    ====================================== */

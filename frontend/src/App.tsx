@@ -14,6 +14,7 @@ const CourseContentPage = lazy(() => import('@/components/dashboard/CourseConten
 const Leaderboard = lazy(() => import('@/components/leaderboard/Leaderboard'))
 const CoordinatorDashboard = lazy(() => import('@/components/coordinator/CoordinatorDashboard'))
 const AdminDashboard = lazy(() => import('@/components/admin/AdminDashboard'))
+const NotFoundPage = lazy(() => import('@/components/errors/NotFoundPage'))
 import { useUserStore } from './store/userStore'
 import { LoginPage } from './components/auth/LoginPage'
 import { SSOCallbackPage } from './components/auth/SSOCallbackPage'
@@ -25,6 +26,8 @@ import { queryClient } from './lib/queryClient'
 import { ImpersonationBanner } from '@/components/layout/ImpersonationBanner'
 import { MyCoursesPage } from './components/auth/MyCoursesPage'
 import { ProgrammeSelector } from './components/auth/ProgrammeSelector'
+import { ErrorBoundary } from '@/components/errors/ErrorBoundary'
+import { ServiceStatusOverlay } from '@/components/errors/ServiceStatusOverlay'
 
 function AppContent() {
   const location = useLocation()
@@ -117,23 +120,26 @@ function AppContent() {
 
         {/* Main Content — the ONLY scrollable area */}
         <main className={`flex-1 min-w-0 overflow-y-auto overflow-x-hidden p-4 lg:p-6 ${isLessonPath(location.pathname) ? 'pb-4' : 'pb-20'} lg:pb-6`}>
-          <Suspense fallback={<div className="flex h-full items-center justify-center p-8">Loading page...</div>}>
-            <Routes>
-              <Route path="/" element={<MyCoursesPage />} />
-              <Route path="/landing" element={<MyCoursesPage />} />
-              <Route path="/programmes" element={<Navigate to="/" replace />} />
-              {/* <Route path="/feed" element={<Feed />} /> */}
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/courses/:courseId" element={<Dashboard />} />
-              <Route path="/courses/:courseId/content" element={<CourseContentPage />} />
-              <Route path="/courses/:courseId/tutorials/:tutorialNumber/:step?" element={<TutorialPage />} />
-              <Route path="/courses/:courseId/assessments/:key" element={<AssessmentPage />} />
-              <Route path="/profile" element={<Profile />} />
-              <Route path="/leaderboard" element={<Leaderboard />} />
-              <Route path="/coordinator" element={<CoordinatorDashboard />} />
-              <Route path="/admin" element={<AdminDashboard />} />
-            </Routes>
-          </Suspense>
+          <ErrorBoundary resetKey={location.pathname}>
+            <Suspense fallback={<div className="flex h-full items-center justify-center p-8">Loading page...</div>}>
+              <Routes>
+                <Route path="/" element={<MyCoursesPage />} />
+                <Route path="/landing" element={<MyCoursesPage />} />
+                <Route path="/programmes" element={<Navigate to="/" replace />} />
+                {/* <Route path="/feed" element={<Feed />} /> */}
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/courses/:courseId" element={<Dashboard />} />
+                <Route path="/courses/:courseId/content" element={<CourseContentPage />} />
+                <Route path="/courses/:courseId/tutorials/:tutorialNumber/:step?" element={<TutorialPage />} />
+                <Route path="/courses/:courseId/assessments/:key" element={<AssessmentPage />} />
+                <Route path="/profile" element={<Profile />} />
+                <Route path="/leaderboard" element={<Leaderboard />} />
+                <Route path="/coordinator" element={<CoordinatorDashboard />} />
+                <Route path="/admin" element={<AdminDashboard />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </Suspense>
+          </ErrorBoundary>
         </main>
       </div>
 
@@ -152,7 +158,10 @@ function App() {
       <BrowserRouter>
         <ThemeProvider>
           <ComposeModalProvider>
-            <AppContent />
+            <ErrorBoundary fullScreen>
+              <AppContent />
+            </ErrorBoundary>
+            <ServiceStatusOverlay />
             <Toaster position="bottom-right" />
           </ComposeModalProvider>
         </ThemeProvider>
