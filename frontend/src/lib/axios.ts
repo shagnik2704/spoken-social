@@ -1,5 +1,8 @@
 import axios from 'axios'
 import { useAuthStore } from '@/store/authStore'
+import { useServiceStatusStore } from '@/store/serviceStatusStore'
+
+const SERVICE_DOWN_STATUSES = new Set([502, 503, 504])
 
 const api = axios.create({
     baseURL:import.meta.env.VITE_API_URL || '/',
@@ -17,6 +20,9 @@ api.interceptors.response.use(
     (error)=>{
         if(error.response?.status === 401){
             useAuthStore.getState().logout()
+        }
+        if ((!error.response && error.code !== 'ERR_CANCELED') || SERVICE_DOWN_STATUSES.has(error.response?.status)) {
+            useServiceStatusStore.getState().reportTrouble()
         }
         return  Promise.reject(error)
     }

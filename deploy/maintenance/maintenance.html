@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Back soon · Spoken Social</title>
+<style>
+  :root {
+    --bg: #F5F6FB;
+    --card: #FFFFFF;
+    --text: #1E1B4B;
+    --muted: #5B5F7A;
+    --teal: #0E7490;
+    --primary: #3730A3;
+    --primary-text: #FFFFFF;
+    --body: #4338CA;
+    --ink: #1E1B4B;
+    --cable: #0E7490;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0F1124;
+      --card: #171A33;
+      --text: #F4F5FB;
+      --muted: #A9ADC8;
+      --teal: #22D3EE;
+      --primary: #A5B4FC;
+      --primary-text: #1E1B4B;
+      --body: #6366F1;
+      --ink: #C7D2FE;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 16px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    text-align: center;
+  }
+  main { width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  svg { width: 200px; height: auto; overflow: visible; }
+  .float { animation: float 3.5s ease-in-out infinite; }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @media (prefers-reduced-motion: reduce) { .float { animation: none; } }
+  .eyebrow { margin: 0; font-family: "Space Grotesk", ui-monospace, monospace; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); }
+  h1 { margin: 8px 0 0; font-size: clamp(24px, 6vw, 30px); line-height: 1.2; letter-spacing: -.01em; }
+  p.body { margin: 8px 0 0; font-size: 16px; line-height: 1.7; color: var(--muted); }
+  button {
+    min-height: 44px; padding: 0 20px; border: 0; border-radius: 10px;
+    background: var(--primary); color: var(--primary-text);
+    font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+    transition: opacity .2s ease-in-out;
+  }
+  button:hover { opacity: .9; }
+  button:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+  .status { margin: 0; min-height: 20px; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <svg viewBox="-100 -125 200 225" aria-hidden="true" focusable="false">
+    <ellipse cx="0" cy="92" rx="42" ry="6" fill="#000" opacity=".12"/>
+    <g class="float">
+      <line x1="-15" y1="38" x2="-17" y2="80" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+      <line x1="15" y1="38" x2="17" y2="80" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="-22" cy="82" rx="10" ry="5" fill="var(--ink)"/>
+      <ellipse cx="22" cy="82" rx="10" ry="5" fill="var(--ink)"/>
+      <line x1="-44" y1="6" x2="-62" y2="30" stroke="var(--body)" stroke-width="7" stroke-linecap="round"/>
+      <line x1="44" y1="2" x2="64" y2="-22" stroke="var(--body)" stroke-width="7" stroke-linecap="round"/>
+      <line x1="64" y1="-22" x2="80" y2="-52" stroke="#94A3B8" stroke-width="7" stroke-linecap="round"/>
+      <path d="M72 -58 A11 11 0 1 1 92 -50 L86 -54 L82 -62 Z" fill="#94A3B8"/>
+      <path d="M-26 30 L-40 60 L-4 38 Z" fill="var(--body)"/>
+      <rect x="-50" y="-42" width="100" height="82" rx="34" fill="var(--body)"/>
+      <path d="M-38 -38 A38 34 0 0 1 38 -38 Z" fill="#F59E0B"/>
+      <rect x="-54" y="-44" width="108" height="9" rx="4" fill="#D97706"/>
+      <rect x="-5" y="-70" width="10" height="26" rx="3" fill="#D97706"/>
+      <ellipse cx="-17" cy="-6" rx="12" ry="14" fill="#FFF"/>
+      <ellipse cx="17" cy="-6" rx="12" ry="14" fill="#FFF"/>
+      <circle cx="-15" cy="-5" r="6" fill="#1E1B4B"/>
+      <path d="M8 -6 Q17 -12 26 -6" fill="none" stroke="#1E1B4B" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="-32" cy="12" r="5" fill="#22D3EE" opacity=".7"/>
+      <circle cx="32" cy="12" r="5" fill="#22D3EE" opacity=".7"/>
+      <path d="M-12 16 Q0 28 12 16" fill="none" stroke="#1E1B4B" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <div>
+    <p class="eyebrow">503 · Back soon</p>
+    <h1>Echo is fixing things</h1>
+    <p class="body">Spoken Social is down for a moment, usually for an update. It's normally back within a few minutes. Your work is saved, and this page reconnects on its own.</p>
+  </div>
+  <button type="button" id="retry">Try now</button>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+</main>
+<script>
+  (function () {
+    var statusEl = document.getElementById('status');
+    var retry = document.getElementById('retry');
+    var checking = false;
+    function check() {
+      if (checking) return;
+      checking = true;
+      retry.disabled = true;
+      statusEl.textContent = 'Checking…';
+      fetch('/api/health', { cache: 'no-store' })
+        .then(function (res) {
+          if (res.ok) { statusEl.textContent = 'Back online. Reloading…'; window.location.reload(); return; }
+          statusEl.textContent = 'Still working on it. Checking again shortly.';
+        })
+        .catch(function () { statusEl.textContent = 'Still working on it. Checking again shortly.'; })
+        .then(function () { checking = false; retry.disabled = false; });
+    }
+    retry.addEventListener('click', check);
+    window.setInterval(check, 15000);
+  })();
+</script>
+</body>
+</html>
