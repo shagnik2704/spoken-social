@@ -10,10 +10,11 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { Loader2, Eye, EyeOff, Terminal, ArrowRight, Sun, Moon } from 'lucide-react'
+import { Loader2, Eye, EyeOff, Terminal, ArrowRight, ArrowUpRight, Sun, Moon } from 'lucide-react'
 import { toast } from 'sonner'
 
 const FULL_HEADLINE = 'Welcome to Spoken Social'
+const SWAYAM_MY_LEARNING_URL = 'https://swayamplus.education.gov.in/dashboard'
 
 export const LoginPage: React.FC = (): React.JSX.Element => {
     const [searchParams] = useSearchParams()
@@ -236,7 +237,10 @@ export const LoginPage: React.FC = (): React.JSX.Element => {
                                 className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs font-medium"
                                 role="alert"
                             >
-                                {error}
+                                <p>{error}</p>
+                                <p className="mt-1 text-foreground">
+                                    Enrolled through SWAYAM Plus? Use the button below instead.
+                                </p>
                             </div>
                         )}
 
@@ -335,6 +339,32 @@ export const LoginPage: React.FC = (): React.JSX.Element => {
                             </div>
                         )}
                     </form>
+
+                    <section aria-labelledby="swayam-signin-heading" className="space-y-4">
+                        <div className="flex items-center gap-3 text-xs text-muted-foreground" aria-hidden="true">
+                            <div className="h-px flex-1 bg-border" />
+                            <span>or</span>
+                            <div className="h-px flex-1 bg-border" />
+                        </div>
+                        <div className="space-y-1">
+                            <h3 id="swayam-signin-heading" className="text-sm font-semibold text-foreground">
+                                Enrolled through SWAYAM Plus?
+                            </h3>
+                            <p className="text-xs leading-relaxed text-muted-foreground">
+                                You don't need a password here. Open your course on SWAYAM Plus and you'll be signed in automatically.
+                            </p>
+                        </div>
+                        <Button
+                            asChild
+                            variant="outline"
+                            className="w-full h-11 rounded-xl font-semibold text-sm transition duration-200 ease-in-out"
+                        >
+                            <a href={SWAYAM_MY_LEARNING_URL}>
+                                <span>Go to SWAYAM Plus</span>
+                                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                            </a>
+                        </Button>
+                    </section>
                 </div>
 
                 {/* Platform Support & Info Footer */}
